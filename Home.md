@@ -1,0 +1,31 @@
+# 🎓 Bem-vindo à Wiki do Projeto de Gestão de TCC!
+
+Este espaço foi criado para fornecer uma visão detalhada sobre o **Projeto de Gestão de TCC**, uma plataforma desenvolvida para otimizar a gestão de Trabalhos de Conclusão de Curso (TCC) no IF.
+
+**Sprint Report:** [Projeto de Gestão de TCC](https://www.canva.com/design/DAGh_ZYGJIU/DeUaCWVwHXBVTCGFuHegUQ/view?utm_content=DAGh_ZYGJIU&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=h4f6ccb1873)
+
+## 🔎 Visão Geral do Projeto
+O **Projeto de Gestão de TCC** tem como objetivo tornar a supervisão e o acompanhamento dos TCCs mais eficientes, minimizando problemas enfrentados pelos orientadores e garantindo maior organização no fluxo de trabalho. A plataforma permitirá a digitalização e assinatura eletrônica de documentos, reduzindo burocracias e agilizando processos.
+
+### 🎯 Funcionalidades Principais:
+- Digitalização e assinatura eletrônica de documentos para reduzir burocracias.
+- Cadastro e associação de TCCs a alunos e professores.
+- Registro e notificação de avaliadores.
+- Envio de alertas automáticos sobre prazos e pendências.
+- Acompanhamento do progresso dos TCCs.
+- Histórico de orientações e feedbacks.
+
+## 👥 Equipe do Projeto
+
+| Nome             | Função        | Responsabilidades  |
+|----------------|--------------|------------------------------------------------|
+| **David Almeida** | Dev Backend e DevSecOps | Desenvolvimento e manutenção da API, integração com o banco de dados, implementação de segurança no desenvolvimento e automação de processos. |
+| **Edson Valença** | UI/UX | Desenvolvimento da interface do usuário, design responsivo e aprimoramento da experiência do usuário. |
+| **Gabriel Lira** | Dev Backend e DevSecOps | Desenvolvimento e manutenção da API, gerenciamento de infraestrutura e implementação de CI/CD. |
+| **Mariana Cavalcanti** | PO (Product Owner), UI/UX e Dev Frontend | Coordenação do projeto, definição de requisitos, gestão da equipe, desenvolvimento frontend e comunicação com stakeholders. |
+
+
+## 📚 Documentação
+Aqui você encontrará informações detalhadas sobre a estrutura do projeto, guias de uso e outras documentações relevantes:
+
+- 
