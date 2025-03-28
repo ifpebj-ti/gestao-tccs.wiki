@@ -28,4 +28,4 @@ O **Projeto de Gestão de TCC** tem como objetivo tornar a supervisão e o acomp
 ## 📚 Documentação
 Aqui você encontrará informações detalhadas sobre a estrutura do projeto, guias de uso e outras documentações relevantes:
 
-- 
+- [Termo de Abertura do Projeto (TAP)](https://github.com/ifpebj-ti/gestao-tccs/wiki/Termo-de-Abertura-do-Projeto-(TAP))
