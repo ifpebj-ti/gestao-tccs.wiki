@@ -31,3 +31,4 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Termo de Abertura do Projeto (TAP)](https://github.com/ifpebj-ti/gestao-tccs/wiki/Termo-de-Abertura-do-Projeto-(TAP))
 - [Documento de Visão](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documento-de-Vis%C3%A3o)
 - [Análise de Concorrência](https://github.com/ifpebj-ti/gestao-tccs/wiki/An%C3%A1lise-de-Concorr%C3%AAncia)
+- [User Stories](https://github.com/ifpebj-ti/gestao-tccs/wiki/User-Stories)
