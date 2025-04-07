@@ -13,7 +13,6 @@
   - Se o login falhar e o e-mail não estiver cadastrado, exibir uma mensagem clara com instruções.  
   - A mensagem deve orientar a entrar em contato com o coordenador/supervisor responsável.
 
----
 
 ## 2. **Primeiro Acesso do Aluno**
 
@@ -37,7 +36,6 @@
   - Após preencher os dados, o sistema deve solicitar uma senha de acesso.  
   - A senha será utilizada no login padrão posteriormente.
 
----
 
 ## 3. **Dashboard e Visualização de Pendências**
 
@@ -51,7 +49,6 @@
   - Tela de pendências globais com filtro por usuário, curso e tipo de documento.  
   - Possibilidade de exportar relatório das pendências.
 
----
 
 ## 4. **Assinatura de Documentos**
 
@@ -70,7 +67,6 @@
   - Definir ordem de assinaturas (ex: orientador → aluno → banca → coordenação).  
   - Documentos só avançam para o próximo assinante após a etapa anterior ser concluída.
 
----
 
 ## 5. **Cadastro de Proposta de TCC (Orientador)**
 
@@ -83,7 +79,6 @@
   **Detalhamento:**  
   - Após submeter a proposta, o sistema envia automaticamente e-mails para os alunos vinculados com o código e instruções.
 
----
 
 ## 6. **Gerenciamento do TCC**
 
@@ -122,7 +117,6 @@
   - Tela com lista de solicitações pendentes.  
   - Opção de aprovar ou rejeitar, com espaço para justificativa.
 
----
 
 ## 7. **Gestão de Usuários**
 
@@ -131,7 +125,6 @@
   - Formulário para cadastrar nome, e-mail, perfil e curso.  
   - Envio de e-mail com link de acesso inicial e definição de senha.
 
----
 
 ## 8. **Regras da Banca**
 
