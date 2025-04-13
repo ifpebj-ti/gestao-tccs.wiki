@@ -7,7 +7,6 @@
 
 > ℹ️ No caso de integração **municipal**, é necessário que o município tenha assinado a adesão à Rede Nacional de Governo Digital. Servidores de órgãos públicos municipais devem verificar com a prefeitura antes de prosseguir.
 
----
 
 ## 📌 Requisitos Necessários
 
@@ -15,7 +14,6 @@
 - A **integração com o login único** é obrigatória antes da assinatura digital.
 - Para cada produto do gov.br, uma **requisição separada** deve ser criada.
 
----
 
 ## 📂 Etapas para a Realização do Serviço
 
@@ -28,7 +26,6 @@
     - Informações do órgão/entidade pública;
     - Informações técnicas do sistema.
 
----
 
 ### 🥈 Segunda Etapa: Análise e Envio da Credencial de Homologação
 
@@ -37,7 +34,6 @@
   - Encaminhada à equipe de plataformas;
   - Credencial de homologação será gerada e enviada.
 
----
 
 ### 🥉 Terceira Etapa: Desenvolvimento e Homologação
 
@@ -47,7 +43,6 @@
   - Ao finalizar, preencher o formulário eletrônico indicando que o sistema está **pronto para homologação**;
   - Enviar também os **dados técnicos** para geração da credencial de produção.
 
----
 
 ### 🏁 Quarta Etapa: Produção e Divulgação
 
@@ -63,7 +58,6 @@
 🔗 Link para Acompanhar as Solicitações:
 [http://solicitacao.servicos.gov.br/processos](http://solicitacao.servicos.gov.br/processos)
 
----
 
 ## 📄 Informações que Devem Ser Preenchidas
 
@@ -84,7 +78,6 @@
 - Região*
 - Nome completo do departamento/coordenação/área (sem siglas)*
 
----
 
 ### 🔹 Dados Funcionais
 
@@ -101,7 +94,6 @@
 - CPF do Responsável Técnico*
 - Matrícula pública do Responsável Técnico*
 
----
 
 ### ❓ Questionário (Respostas: Sim ou Não)
 
@@ -110,7 +102,6 @@
 - Seu sistema solicita ou apresenta dados sensíveis?*
 - Seu sistema paga algum benefício?*
 
----
 
 ## 📧 Contato para Dúvidas
 
@@ -118,5 +109,4 @@ Caso haja dúvidas sobre o processo de solicitação ou os produtos da identidad
 
 **E-mail:** `integracaoid@economia.gov.br`
 
----
 
