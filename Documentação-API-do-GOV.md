@@ -11,7 +11,7 @@
 ## 📌 Requisitos Necessários
 
 - A solicitação **deve ser feita por um agente público** ou gestor do serviço.
-- A **integração com o login único** é obrigatória antes da assinatura digital.
+- A **[Integração com o Login único](https://www.gov.br/governodigital/pt-br/estrategias-e-governanca-digital/transformacao-digital/servico-de-integracao-aos-produtos-de-identidade-digital-gov.br)** é obrigatória antes da assinatura digital.
 - Para cada produto do gov.br, uma **requisição separada** deve ser criada.
 
 
@@ -53,10 +53,10 @@
   - Pode-se preparar materiais para **divulgação em mídias sociais**.
 
 🔗 Link direto para iniciar a solicitação:
-[http://solicitacao.servicos.gov.br/processos/iniciar?codServico=13119](http://solicitacao.servicos.gov.br/processos/iniciar?codServico=13119)
+[https://www.gov.br/governodigital/pt-br/estrategias-e-governanca-digital/transformacao-digital/servico-de-integracao-aos-produtos-de-identidade-digital-gov.br](Iniciar Solicitação)
 
 🔗 Link para Acompanhar as Solicitações:
-[http://solicitacao.servicos.gov.br/processos](http://solicitacao.servicos.gov.br/processos)
+[http://solicitacao.servicos.gov.br/processos](Acompnhar Solicitações)
 
 
 ## 📄 Informações que Devem Ser Preenchidas
