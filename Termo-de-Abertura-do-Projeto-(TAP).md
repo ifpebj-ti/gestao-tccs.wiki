@@ -64,5 +64,5 @@ O **Sistema de Gestão de TCCs** será uma plataforma responsiva e intuitiva, pe
 
 ⚠ **Atraso no desenvolvimento** devido a mudanças de requisitos acadêmicos  
 ⚠ **Dificuldade na adesão dos usuários** caso não haja treinamentos adequados  
-⚠ **Dependência da API SouGov**, que pode ter alterações inesperadas  
+⚠ **Dependência da API SouGov e API Google Drive**, que pode ter alterações inesperadas  
 
