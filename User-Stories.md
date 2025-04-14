@@ -87,10 +87,10 @@
   - Tela com lista dos documentos e status: pendente, assinado, aguardando.  
   - Deve informar quem já assinou e quem falta.
 
-- **US15**: Como um **orientador**, eu quero adicionar três docentes à banca do TCC, para compor o grupo avaliador da defesa.  
+- **US15**: Como um **orientador**, eu quero adicionar docentes à banca do TCC, para compor o grupo avaliador da defesa.  
   **Detalhamento:**  
-  - Lista de docentes disponíveis para seleção.  
-  - Validação para não permitir o próprio orientador na banca.
+  - Lista de docentes disponíveis para seleção.
+  - Seguir regras para preenchimento da banca: constituída por 3 (três) membros, entre eles o/a orientador/a e 1 (um) membro convidado externo ao curso.
 
 - **US16**: Como um **orientador**, eu quero que os membros da banca recebam notificações, para que saibam que foram atribuídos ao TCC.  
   **Detalhamento:**  
@@ -137,8 +137,3 @@
   **Detalhamento:**  
   - Formulário de avaliação com critérios definidos pela instituição.  
   - Envio da avaliação junto com a assinatura final.
-
-- **US24**: Como um **docente**, eu quero participar da banca de um TCC apenas se não for o orientador do mesmo, para manter a imparcialidade.  
-  **Detalhamento:**  
-  - Validação automática na hora de adicionar docentes à banca.  
-  - Impede que o orientador do TCC seja incluído acidentalmente.
