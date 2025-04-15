@@ -7,6 +7,7 @@ IFPE - Campus Belo Jardim
     Este guia tem como objetivo estabelecer boas práticas de desenvolvimento seguro para a plataforma digital de gestão de TCCs do IFPE - Campus Belo Jardim. Considerando a natureza sensível dos dados acadêmicos e pessoais envolvidos, além das exigências legais como a LGPD, este guia visa garantir a segurança, integridade, disponibilidade e confidencialidade das informações, durante todo o ciclo de vida da aplicação.
 
 2. Princípios Fundamentais de Segurança da Informação
+
 **Confidencialidade:** Garantir que apenas usuários autorizados tenham acesso às informações.
 **Integridade:** Garantir que as informações não sejam alteradas de forma indevida.
 **Disponibilidade:** Assegurar que os sistemas estejam disponíveis quando necessário.
