@@ -35,3 +35,4 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Documento de Arquitetura](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documentação-de-Arquitetura)
 - [Documentação API do Gov](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documentação-API-do-GOV)
 - [Modelagem de Ameaças](https://github.com/ifpebj-ti/gestao-tccs/wiki/Modelagem-de-Ameaças)
+- [Guia de Boas Práticas de Desenvolvimento Seguro](https://github.com/ifpebj-ti/gestao-tccs/wiki/Guia-de-Boas-Pr%C3%A1ticas-de-Desenvolvimento-Seguro)
