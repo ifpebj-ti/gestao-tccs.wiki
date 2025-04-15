@@ -1,7 +1,3 @@
-Guia de Boas Práticas de Desenvolvimento Seguro
-Plataforma de Gestão de Trabalhos de Conclusão de Curso (TCC)
-IFPE - Campus Belo Jardim
-
 1. Introdução
 
     Este guia tem como objetivo estabelecer boas práticas de desenvolvimento seguro para a plataforma digital de gestão de TCCs do IFPE - Campus Belo Jardim. Considerando a natureza sensível dos dados acadêmicos e pessoais envolvidos, além das exigências legais como a LGPD, este guia visa garantir a segurança, integridade, disponibilidade e confidencialidade das informações, durante todo o ciclo de vida da aplicação.
