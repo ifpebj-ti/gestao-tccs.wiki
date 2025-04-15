@@ -3,7 +3,7 @@ A modelagem de ameaças é uma etapa fundamental no desenvolvimento seguro de si
 
 ## 2. Diagrama de Modelagem de Ameaças
 A seguir, apresenta-se o diagrama de modelagem de ameaças elaborado na ferramenta Threat Dragon.
-![Diagrama de Modelagem de Ameaças](https://github.com/ifpebj-ti/gestao-tccs/blob/main/documentation/modelo_ameacas_gestao_tccs.png)
+![modelo_ameacas_gestao_tccs](https://github.com/user-attachments/assets/1e467d6b-3345-41a3-bf60-b2ddcc923162)
 
 ## 3. Identificação dos componentes do sistema
 A modelagem de ameaças do sistema "Gestão de TCCs" inicia-se com a identificação dos principais componentes que compõem sua arquitetura. Os elementos foram organizados de forma a representar os papéis e as interações mais relevantes para o funcionamento e a segurança da aplicação:
@@ -82,7 +82,9 @@ Acontece quando um usuário comum obtém permissões mais elevadas do que deveri
 
 ***
 
-Para ter acesso ao download do relatório completo e do diagrama de modelagem de ameaças, gerado pela ferramenta Threat Dragon, [clique aqui](https://github.com/ifpebj-ti/gestao-tccs/tree/main/documentation) ou acesse o diretório _documentation_ na raiz do nosso projeto.
+Para ter acesso ao download do relatório completo, gerado pela ferramenta Threat Dragon, [clique aqui](https://github.com/user-attachments/files/19758696/modelo_ameacas_gestao_tccs.pdf).
+
+Para ter acesso ao download do arquivo base (.json) do diagrama de modelagem de ameaças, [clique aqui](https://github.com/user-attachments/files/19758700/modelo_ameacas_gestao_tccs.json).
 
 ## 5. Conclusão
 A modelagem de ameaças realizada com base na metodologia STRIDE permitiu uma análise aprofundada dos riscos de segurança associados ao sistema "Gestão de TCCs", ainda na fase de concepção. A identificação e categorização de ameaças específicas para cada componente — incluindo usuários, processos internos, integrações externas e armazenamento — possibilita a adoção de medidas preventivas eficazes desde as etapas iniciais do desenvolvimento.
