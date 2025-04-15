@@ -9,9 +9,13 @@ IFPE - Campus Belo Jardim
 2. Princípios Fundamentais de Segurança da Informação
 
 **Confidencialidade:** Garantir que apenas usuários autorizados tenham acesso às informações.
+
 **Integridade:** Garantir que as informações não sejam alteradas de forma indevida.
+
 **Disponibilidade:** Assegurar que os sistemas estejam disponíveis quando necessário.
+
 **Autenticidade:** Validar a identidade dos usuários e serviços envolvidos.
+
 **Auditabilidade:** Registrar as ações realizadas para rastreamento e análise posterior.
 
 3. Boas Práticas por Etapa de Desenvolvimento
