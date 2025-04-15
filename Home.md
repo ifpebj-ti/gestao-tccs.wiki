@@ -32,3 +32,6 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Documento de Visão](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documento-de-Vis%C3%A3o)
 - [Análise de Concorrência](https://github.com/ifpebj-ti/gestao-tccs/wiki/An%C3%A1lise-de-Concorr%C3%AAncia)
 - [User Stories](https://github.com/ifpebj-ti/gestao-tccs/wiki/User-Stories)
+- [Documento de Arquitetura](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documentação-de-Arquitetura)
+- [Documentação API do Gov](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documentação-API-do-GOV)
+- [Modelagem de Ameaças](https://github.com/ifpebj-ti/gestao-tccs/wiki/Modelagem-de-Ameaças)
