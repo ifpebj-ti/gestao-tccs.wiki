@@ -27,6 +27,15 @@ Antes de iniciar, verifique se os seguintes requisitos estão instalados em sua 
 └── frontend/config/nginx.conf
 ```
 
+## 🔑 Variáveis de Ambiente
+
+Antes de configurar o docker compose, você precisa das seguintes variáveis de ambiente:
+
+- ASPNETCORE_ENVIRONMENT=
+  - (Altera o ambiente do backend)
+- NODE_ENV=
+  - (Altera o ambiente do frontend)
+
 ## ⚙️ Configuração do Docker Compose
 
 No arquivo `docker-compose.yml`, os três serviços principais são definidos:
@@ -51,7 +60,7 @@ services:
     expose:
       - "3000"
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
     depends_on:
       - backend
 
