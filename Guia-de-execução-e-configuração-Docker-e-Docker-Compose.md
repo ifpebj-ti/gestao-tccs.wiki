@@ -103,9 +103,6 @@ server {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
   }
-
-  # Página de erro padrão
-  error_page 404 /404.html;
 }
 ```
 
