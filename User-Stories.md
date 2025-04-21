@@ -141,7 +141,8 @@
 ## 9. **Acompanhamento Geral de TCCs**
 
 - **US24**: Como um usuário da secretaria, eu quero visualizar todos os TCCs em andamento, para acompanhar o progresso dos alunos e o andamento geral do processo.
-**Detalhamento:** 
+
+  **Detalhamento:** 
 
   - Tela com a lista de todos os TCCs ativos.
   - Para cada TCC, deve ser possível visualizar: título, orientador, alunos envolvidos, porcentagem de conclusão (ex: com base nas assinaturas já finalizadas e entrega de pré-projeto do TCC).
