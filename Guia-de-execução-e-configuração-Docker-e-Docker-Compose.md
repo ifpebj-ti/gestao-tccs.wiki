@@ -26,6 +26,78 @@ Antes de iniciar, verifique se os seguintes requisitos estão instalados em sua 
 ├── docker-compose.yml
 └── frontend/config/nginx.conf
 ```
+## 🌐 Dockerfile Frontend
+
+Configuração do dockerfile para imagem do frontend
+
+```dockerfile
+# Etapa 1: Build da aplicação
+FROM node:18-alpine AS builder
+
+# Define diretório de trabalho
+WORKDIR /app
+
+# Copia os arquivos de dependência primeiro para aproveitar o cache
+COPY package*.json ./
+
+# Instala as dependências
+RUN npm install
+
+# Copia o restante da aplicação
+COPY . ./
+
+# Compila o projeto Next.js para produção
+RUN npm run build
+
+# Etapa 2: Imagem leve para rodar a aplicação
+FROM node:18-alpine AS runner
+
+# Define diretório de trabalho
+WORKDIR /app
+
+# Copia apenas arquivos essenciais do build anterior
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/node_modules ./node_modules
+
+# Comando padrão ao iniciar o container
+CMD ["npm", "start"]
+```
+
+## 🌐 Dockerfile Backend
+
+Configuração do dockerfile para imagem do backend
+
+```dockerfile
+# Etapa de build
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /app
+
+# Copia a solução e os arquivos de projeto
+COPY ./gestaotcc.sln ./
+COPY ./gestaotcc.Api/gestaotcc.Api.csproj ./gestaotcc.Api/
+COPY ./gestaotcc.Application/gestaotcc.Application.csproj ./gestaotcc.Application/
+COPY ./gestaotcc.Domain/gestaotcc.Domain.csproj ./gestaotcc.Domain/
+COPY ./gestaotcc.Infra/gestaotcc.Infra.csproj ./gestaotcc.Infra/
+
+# Restaura dependências
+RUN dotnet restore
+
+# Copia tudo
+COPY . .
+
+# Publica a aplicação
+RUN dotnet publish ./gestaotcc.Api/gestaotcc.Api.csproj -c Release -o /app/out
+
+# Etapa de runtime
+FROM mcr.microsoft.com/dotnet/aspnet:9.0
+WORKDIR /app
+
+COPY --from=build /app/out .
+
+ENTRYPOINT ["dotnet", "gestaotcc.Api.dll"]
+```
 
 ## 🔑 Variáveis de Ambiente
 
