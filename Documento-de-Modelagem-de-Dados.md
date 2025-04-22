@@ -23,10 +23,104 @@ O sistema visa garantir a transparência, rastreabilidade e eficiência no geren
 abcdefghijk
 
 ## **5. Descrição das Entidades e Atributos**
-abcdefghijk
+### **5.1 Usuário**
+* **Descrição:** Representa os usuários do sistema, como alunos, orientadores, membros da banca, coordenadores, supervisores e equipe da secretaria.
+* **Atributos:**
+  * ID (PK): Identificador único do usuário.
+  * nome: Nome completo do usuário.
+  * email: Endereço de e-mail.
+  * senha: Senha criptografada.
+  * perfil: Tipo de usuário (aluno, orientador, coordenador, etc.).
+  * curso: Curso ao qual está vinculado (quando aplicável).
+  * status: Ativo, Inativo, Aguardando Confirmação.
+
+### **5.2 TCC**
+* **Descrição:** Representa o trabalho de conclusão de curso criado pelo orientador e vinculado aos alunos.
+* **Atributos:**
+  * ID (PK): Identificador único do TCC.
+  * titulo: Título do trabalho.
+  * resumo: Resumo da proposta.
+  * status: Situação atual (em andamento, cancelado, concluído, etc.).
+  * data_criacao: Data de criação da proposta.
+
+### **5.3 Documento**
+* **Descrição:** Representa documentos oficiais que precisam ser assinados pelos envolvidos.
+* **Atributos:**
+  * ID (PK): Identificador único do Documento.
+  * id_tcc (FK): Referência ao TCC.
+  * tipo: Tipo de documento (termo de compromisso, ficha de avaliação, etc.).
+  * caminho_arquivo: URL ou diretório do documento no servidor.
+  * status: pendente, assinado.
+  * ordem_assinatura: ordem definida no fluxo (ex: 1=orientador, 2=aluno...).
+
+### **5.4 Assinatura**
+* **Descrição:** Registro de uma assinatura de um usuário em um documento.
+* **Atributos:**
+  * ID (PK): Identificador único da Assinatura.
+  * id_documento (FK): Referência ao documento.
+  * id_usuario (FK): Referência ao usuário que assinou.
+  * data_assinatura: Data e hora da assinatura.
+  * ip_assinatura: IP da máquina usada para assinar.
+
+### **5.5 Banca**
+* **Descrição:** Representa a composição da banca avaliadora de um TCC.
+* **Atributos:**
+  * ID (PK): Identificador único da Banca.
+  * id_tcc (FK): Referência ao TCC.
+  * status: composta, aguardando confirmação, avaliada.
+
+### **5.6 Avaliação**
+* **Descrição:** Representa a avaliação enviada por um membro da banca após a defesa.
+* **Atributos:**
+  * ID (PK): Identificador único da Avaliação.
+  * id_membro_banca (FK): Membro que realizou a avaliação.
+  * id_tcc (FK): Referência ao TCC.
+  * nota: Nota atribuída.
+  * observacoes: Comentários adicionais.
+  * data_envio: Data da submissão.
+
+### **5.7 Defesa**
+* **Descrição:** Representa o agendamento da defesa do TCC.
+* **Atributos:**
+  * ID (PK): Identificador único da Defesa.
+  * id_tcc (FK): Referência ao TCC.
+  * data_hora: Data e hora da defesa.
+  * nota: Nota atribuída.
+  * local: Local físico ou link da videoconferência.
+  * resumo: Resumo enviado para os participantes.
+
+### **5.8 Notificacao**
+* **Descrição:** Representa notificações enviadas aos usuários (internas ou por e-mail).
+* **Atributos:**
+  * ID (PK): Identificador único da Notificação.
+  * id_usuario (FK): Destinatário da notificação.
+  * titulo: Assunto da notificação.
+  * conteudo: Texto da notificação.
+  * tipo: email ou interna.
+  * enviada_em: Data/hora de envio.
+
+### **5.9 CodigoAcesso**
+* **Descrição:** Representa o código enviado ao aluno para primeiro acesso.
+* **Atributos:**
+  * ID (PK): Identificador único do Código de Acesso.
+  * id_usuario (FK): Referência ao aluno.
+  * codigo: Código enviado por e-mail.
+  * expiracao: Data e hora de expiração do código.
+  * utilizado: Booleano indicando se já foi utilizado.
+
+### **5.10 CancelamentoTCC**
+* **Descrição:** Representa uma solicitação de cancelamento de TCC.
+* **Atributos:**
+  * ID (PK): Identificador único do Cancelamento de TCC.
+  * id_tcc (FK): Referência ao TCC.
+  * id_orientador (FK): Usuário que solicitou.
+  * justificativa: Texto explicando o motivo.
+  * status: aguardando aprovação, aprovado, recusado.
+  * data_solicitacao: Data da solicitação.
+  * data_resposta: Data de resposta da coordenação.
 
 ## **6. Relacionamentos**
 abcdefghijk
 
 ## **7. Conclusão**
-abcdefghijk
+O modelo apresentado contempla todos os aspectos previstos no sistema de Gestão de TCCs, com foco na rastreabilidade de ações, integridade dos documentos e automatização do fluxo de trabalho. Este modelo guiará a estruturação do banco de dados relacional, garantindo suporte aos requisitos funcionais e operacionais da aplicação.
