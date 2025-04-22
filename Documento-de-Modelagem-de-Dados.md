@@ -20,7 +20,7 @@ Durante todo o processo, os usuários recebem notificações automáticas por e-
 O sistema visa garantir a transparência, rastreabilidade e eficiência no gerenciamento de TCCs, promovendo um processo mais organizado, acessível e seguro para todos os envolvidos.
 
 ## **4. Diagrama Entidade-Relacionamento (ER)**
-abcdefghijk
+Ao ser finalizado, a imagem do diagrama de Entidade-Relacionamento do projeto de Gestão de TCCs será adicionada aqui nessa seção.
 
 ## **5. Descrição das Entidades e Atributos**
 ### **5.1 Usuário**
@@ -119,8 +119,65 @@ abcdefghijk
   * data_solicitacao: Data da solicitação.
   * data_resposta: Data de resposta da coordenação.
 
-## **6. Relacionamentos**
-abcdefghijk
+## **6. Descrição das Entidades Associativas e Atributos**
+### **6.1 MembroTCC**
+* **Descrição:** Representa uma tabela intermediária que armazena os vínculos entre as entidades - e, nesse caso, também o papel que o usuário exerce em cada TCC.
+* **Atributos:**
+  * ID (PK): Identificador único do vínculo entre Usuário e TCC.
+  * id_usuario (FK): Referência ao Usuário.
+  * id_tcc (FK): Referência ao TCC.
+  * papel: Define o papel do usuário naquele TCC (aluno, orientador, coordenador, etc.).
+  * data_vinculo: Data do vínculo com o TCC.
 
-## **7. Conclusão**
+### **6.2 MembroBanca**
+* **Descrição:** Representa uma tabela intermediária que armazena os vínculos entre os docentes que participam da banca com o TCC.
+* **Atributos:**
+  * ID (PK): Identificador único do vínculo entre Usuário e Banca.
+  * id_banca (FK): Referência à banca.
+  * id_usuario (FK): Referência ao membro da banca.
+  * papel: Ex: interno, externo, orientador.
+  * avaliacao_submetida: Booleano que indica se a avaliação foi enviada.
+
+## **7. Relacionamentos**
+### **7.1 Usuário - MembroTCC - TCC**
+* **Cardinalidade:** Muitos-para-Muitos (via tabela intermediária MembroTCC).
+* **Detalhes:** Cada TCC pode ter vários usuários vinculados, e um usuário pode estar em mais de um TCC (como orientador, por exemplo).
+
+### **7.2 TCC - Documento**
+* **Cardinalidade:** Um-para-Muitos.
+* **Detalhes:** Cada TCC possui vários documentos relacionados ao seu processo.
+
+### **7.3 Documento - Assinatura**
+* **Cardinalidade:** Um-para-Muitos.
+* **Detalhes:** Cada documento possui várias assinaturas (por diferentes usuários, em ordem).
+
+### **7.4 TCC - Banca**
+* **Cardinalidade:** Um-para-Um.
+* **Detalhes:** Cada TCC possui uma banca associada.
+
+### **7.5 Banca - MembroBanca - Usuário**
+* **Cardinalidade:** Muitos-para-Muitos (via tabela intermediária MembroBanca).
+* **Detalhes:** Cada banca é composta por vários usuários. Um mesmo usuário pode participar de várias bancas.
+
+### **7.6 MembroBanca - Avaliacao**
+* **Cardinalidade:** Um-para-Um.
+* **Detalhes:** Cada membro de banca pode enviar uma avaliação por TCC.
+
+### **7.7 TCC - Defesa**
+* **Cardinalidade:** Um-para-Um.
+* **Detalhes:** Cada TCC pode ter uma defesa agendada.
+
+### **7.8 Usuário - Notificacao**
+* **Cardinalidade:** Um-para-Muitos.
+* **Detalhes:** Um usuário pode receber várias notificações.
+
+### **7.9 Usuario - CodigoAcesso**
+* **Cardinalidade:** Um-para-Um.
+* **Detalhes:** Cada aluno tem um único código de primeiro acesso válido por vez.
+
+### **7.10 TCC - CancelamentoTCC**
+* **Cardinalidade:** Um-para-Um.
+* **Detalhes:** Cada TCC pode ter uma solicitação de cancelamento.
+
+## **8. Conclusão**
 O modelo apresentado contempla todos os aspectos previstos no sistema de Gestão de TCCs, com foco na rastreabilidade de ações, integridade dos documentos e automatização do fluxo de trabalho. Este modelo guiará a estruturação do banco de dados relacional, garantindo suporte aos requisitos funcionais e operacionais da aplicação.
