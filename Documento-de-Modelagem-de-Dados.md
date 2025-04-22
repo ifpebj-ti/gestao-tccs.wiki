@@ -139,7 +139,7 @@ Ao ser finalizado, a imagem do diagrama de Entidade-Relacionamento do projeto de
   * avaliacao_submetida: Booleano que indica se a avaliação foi enviada.
 
 ## **7. Relacionamentos**
-### **7.1 Usuário - MembroTCC - TCC**
+### **7.1 Usuario - MembroTCC - TCC**
 * **Cardinalidade:** Muitos-para-Muitos (via tabela intermediária MembroTCC).
 * **Detalhes:** Cada TCC pode ter vários usuários vinculados, e um usuário pode estar em mais de um TCC (como orientador, por exemplo).
 
@@ -155,7 +155,7 @@ Ao ser finalizado, a imagem do diagrama de Entidade-Relacionamento do projeto de
 * **Cardinalidade:** Um-para-Um.
 * **Detalhes:** Cada TCC possui uma banca associada.
 
-### **7.5 Banca - MembroBanca - Usuário**
+### **7.5 Banca - MembroBanca - Usuario**
 * **Cardinalidade:** Muitos-para-Muitos (via tabela intermediária MembroBanca).
 * **Detalhes:** Cada banca é composta por vários usuários. Um mesmo usuário pode participar de várias bancas.
 
@@ -167,7 +167,7 @@ Ao ser finalizado, a imagem do diagrama de Entidade-Relacionamento do projeto de
 * **Cardinalidade:** Um-para-Um.
 * **Detalhes:** Cada TCC pode ter uma defesa agendada.
 
-### **7.8 Usuário - Notificacao**
+### **7.8 Usuario - Notificacao**
 * **Cardinalidade:** Um-para-Muitos.
 * **Detalhes:** Um usuário pode receber várias notificações.
 
@@ -178,6 +178,18 @@ Ao ser finalizado, a imagem do diagrama de Entidade-Relacionamento do projeto de
 ### **7.10 TCC - CancelamentoTCC**
 * **Cardinalidade:** Um-para-Um.
 * **Detalhes:** Cada TCC pode ter uma solicitação de cancelamento.
+
+### **7.11 TCC - Avaliacao**
+* **Cardinalidade:** Um-para-Muitos.
+* **Detalhes:** Cada TCC pode ter várias avaliações (que serão, no fim das contas, três).
+
+### **7.12 Usuario - Assinatura**
+* **Cardinalidade:** Um-para-Muitos.
+* **Detalhes:** Um usuário pode realizar várias assinaturas.
+
+### **7.13 Usuario - CancelamentoTCC**
+* **Cardinalidade:** Um-para-Muitos.
+* **Detalhes:** Um usuário pode realizar o vários cancelamentos de TCC (já que dependendo do usuário, ele pode participar de diferentes TCCs).
 
 ## **8. Conclusão**
 O modelo apresentado contempla todos os aspectos previstos no sistema de Gestão de TCCs, com foco na rastreabilidade de ações, integridade dos documentos e automatização do fluxo de trabalho. Este modelo guiará a estruturação do banco de dados relacional, garantindo suporte aos requisitos funcionais e operacionais da aplicação.
