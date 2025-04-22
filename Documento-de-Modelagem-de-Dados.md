@@ -20,7 +20,7 @@ Durante todo o processo, os usuários recebem notificações automáticas por e-
 O sistema visa garantir a transparência, rastreabilidade e eficiência no gerenciamento de TCCs, promovendo um processo mais organizado, acessível e seguro para todos os envolvidos.
 
 ## **4. Diagrama Entidade-Relacionamento (ER)**
-Ao ser finalizado, a imagem do diagrama de Entidade-Relacionamento do projeto de Gestão de TCCs será adicionada aqui nessa seção.
+![diagrama-ER(GestaoTCC)](https://github.com/user-attachments/assets/09279127-79c7-4d0f-bd8c-da201b637efe)
 
 ## **5. Descrição das Entidades e Atributos**
 ### **5.1 Usuário**
