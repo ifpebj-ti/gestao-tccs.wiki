@@ -104,9 +104,15 @@ ENTRYPOINT ["dotnet", "gestaotcc.Api.dll"]
 Antes de configurar o docker compose, você precisa das seguintes variáveis de ambiente:
 
 - ASPNETCORE_ENVIRONMENT=
-  - (Altera o ambiente do backend)
+  - (Altera o ambiente do backend: Development, Production)
 - NODE_ENV=
-  - (Altera o ambiente do frontend)
+  - (Altera o ambiente do frontend: development, production)
+- POSTGRES_USER=
+  - (Nome de usuário para acessar o banco)
+- POSTGRES_PASSWORD=
+  - (Senha de usuário para acessar o banco)
+- POSTGRES_DB=
+  - (Nome do banco de dados)
 
 ## ⚙️ Configuração do Docker Compose
 
@@ -117,35 +123,37 @@ version: '3.8'
 
 services:
   backend:
-    build:
-      context: ./backend
+    image: ghcr.io/seu-usuario/seu-repositorio-backend:tag-a-definir # TODO: substitua com a imagem correta
     container_name: gestao-backend
-    expose:
-      - "8080"
+    ports:
+      - "8080:8080"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=Production
 
   frontend:
-    build:
-      context: ./frontend
+    image: ghcr.io/seu-usuario/seu-repositorio-frontend:tag-a-definir # TODO: substitua com a imagem correta
     container_name: gestao-frontend
-    expose:
-      - "3000"
+    ports:
+      - "3000:3000"
     environment:
-      - NODE_ENV=development
+      - NODE_ENV=production
     depends_on:
       - backend
 
-  nginx:
-    image: nginx:alpine
-    container_name: gestao-nginx
-    ports:
-      - "4200:80"
-    depends_on:
-      - frontend
-      - backend
+  postgres:
+    image: postgres:15
+    container_name: gestao-postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
     volumes:
-      - ./frontend/config/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
 ```
 
 ## 🌐 Configuração do Nginx
