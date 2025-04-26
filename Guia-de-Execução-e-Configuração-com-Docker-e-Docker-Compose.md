@@ -21,7 +21,7 @@ Antes de iniciar, verifique se os seguintes requisitos estão instalados em sua 
 │
 ├── frontend/
 │   ├── Dockerfile
-│   └── (projeto Next.js)
+│   └── (projeto Next.js e arquivos relacionados)
 │
 ├── docker-compose.yml
 └── frontend/config/nginx.conf
@@ -45,6 +45,12 @@ RUN npm install
 
 # Copia o restante da aplicação
 COPY . ./
+
+# Permite passar qual env usar no build
+ARG ENV_FILE
+
+# Copia o env correto para .env (Next lê automaticamente)
+RUN cp $ENV_FILE .env
 
 # Compila o projeto Next.js para produção
 RUN npm run build
@@ -113,10 +119,66 @@ Antes de configurar o docker compose, você precisa das seguintes variáveis de 
   - (Senha de usuário para acessar o banco)
 - POSTGRES_DB=
   - (Nome do banco de dados)
+- NEXT_PUBLIC_API_URL=
+  - (Dentro dos arquivos .env no frontend. Declara a URL do backend para requisições)
 
-## ⚙️ Configuração do Docker Compose
+## ⚙️ Configuração do Docker Compose Para Ambiente de Testes
 
-No arquivo `docker-compose.yml`, os três serviços principais são definidos:
+No arquivo `docker-compose-development.yml`, os quatros serviços principais são definidos:
+
+```yaml
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: gestao-backend
+    expose:
+      - "8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Staging
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        ENV_FILE: .env.development
+    container_name: gestao-frontend
+    expose:
+      - "3000"
+    environment:
+      - NODE_ENV=development
+    depends_on:
+      - backend
+  
+  postgres:
+    image: postgres:15
+    container_name: gestao-postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  nginx:
+    image: nginx:alpine
+    container_name: gestao-nginx
+    ports:
+      - "4200:80"
+    depends_on:
+      - frontend
+      - backend
+    volumes:
+      - ./frontend/config/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+```
+
+## ⚙️ Configuração do Docker Compose Para Ambiente de Produção
+
+No arquivo `docker-compose-production.yml`, os quatros serviços principais são definidos:
 
 ```yaml
 version: '3.8'
@@ -154,18 +216,19 @@ services:
 
 volumes:
   postgres_data:
+
 ```
 
 ## 🚀 Executando o Projeto
 
-Com todos os arquivos configurados corretamente, execute o projeto com:
+Com todos os arquivos configurados corretamente, para executar o projeto com docker:
 
 ```bash
-POSTGRES_USER=test POSTGRES_PASSWORD=test POSTGRES_DB=test docker compose up --build
+POSTGRES_USER=test POSTGRES_PASSWORD=test POSTGRES_DB=test docker compose up -f docker-compose.development.yml --build
 ```
 
 Após a conclusão, os serviços estarão disponíveis em:
 
-- 🌐 Frontend: `http://localhost:3000`
-- 🧠 API: `http://localhost:8080/api/(endpoints)`
-- 📄 Swagger/OpenAPI (se estiver em ambiente de desenvolvimento): `http://localhost:8080/openapi/v1.json`
+- 🌐 Frontend: `http://localhost:4200`
+- 🧠 API: `http://localhost:4200/api/(endpoints)`
+- 📄 Swagger/OpenAPI (se estiver em ambiente de desenvolvimento): `http://localhost:4200/openapi/v1.json`
