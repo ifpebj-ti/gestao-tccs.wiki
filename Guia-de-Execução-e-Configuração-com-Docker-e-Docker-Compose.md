@@ -174,6 +174,9 @@ services:
       - backend
     volumes:
       - ./frontend/config/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+volumes:
+  postgres_data:
+
 ```
 
 ## ⚙️ Configuração do Docker Compose Para Ambiente de Produção
@@ -224,7 +227,7 @@ volumes:
 Com todos os arquivos configurados corretamente, para executar o projeto com docker:
 
 ```bash
-POSTGRES_USER=test POSTGRES_PASSWORD=test POSTGRES_DB=test docker compose up -f docker-compose.development.yml --build
+POSTGRES_USER=test POSTGRES_PASSWORD=test POSTGRES_DB=test docker compose -f docker-compose-development.yml up -d --build
 ```
 
 Após a conclusão, os serviços estarão disponíveis em:
