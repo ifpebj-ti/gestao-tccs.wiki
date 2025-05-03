@@ -24,7 +24,7 @@ Antes de iniciar, verifique se os seguintes requisitos estão instalados em sua 
 │   └── (projeto Next.js e arquivos relacionados)
 │
 ├── docker-compose.yml
-└── frontend/config/nginx.conf
+└── docker-compose-development.yml
 ```
 ## 🌐 Dockerfile Frontend
 
@@ -46,11 +46,8 @@ RUN npm install
 # Copia o restante da aplicação
 COPY . ./
 
-# Permite passar qual env usar no build
-ARG ENV_FILE
-
-# Copia o env correto para .env (Next lê automaticamente)
-RUN cp $ENV_FILE .env
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
 # Compila o projeto Next.js para produção
 RUN npm run build
@@ -109,18 +106,23 @@ ENTRYPOINT ["dotnet", "gestaotcc.WebApi.dll"]
 
 Antes de configurar o docker compose, você precisa das seguintes variáveis de ambiente:
 
-- ASPNETCORE_ENVIRONMENT=
-  - (Altera o ambiente do backend: Development, Production)
-- NODE_ENV=
-  - (Altera o ambiente do frontend: development, production)
-- POSTGRES_USER=
-  - (Nome de usuário para acessar o banco)
-- POSTGRES_PASSWORD=
-  - (Senha de usuário para acessar o banco)
-- POSTGRES_DB=
-  - (Nome do banco de dados)
-- NEXT_PUBLIC_API_URL=
-  - (Dentro dos arquivos .env no frontend. Declara a URL do backend para requisições)
+## ✅ Variáveis de Ambiente Necessárias
+
+Antes de rodar o Docker Compose, defina as seguintes variáveis de ambiente:
+
+| Variável                   | Descrição                                                                 |
+|---------------------------|---------------------------------------------------------------------------|
+| `ASPNETCORE_ENVIRONMENT`  | Define o ambiente de execução do backend (`Development` ou `Production`)  |
+| `POSTGRES_USER`           | Nome de usuário do banco de dados PostgreSQL                              |
+| `POSTGRES_PASSWORD`       | Senha do usuário do banco de dados                                        |
+| `POSTGRES_DB`             | Nome do banco de dados PostgreSQL                                         |
+| `NEXT_PUBLIC_API_URL`     | URL da API usada pelo frontend (ex: `http://localhost:8080/api`)          |
+| `PORT_MACHINE_BACKEND`    | Porta exposta na máquina para o backend (ex: `8080`)                      |
+| `PORT_CONTAINER_BACKEND`  | Porta interna do container do backend (ex: `8080`)                        |
+| `PORT_MACHINE_FRONTEND`   | Porta exposta na máquina para o frontend (ex: `3000`)                     |
+| `PORT_CONTAINER_FRONTEND` | Porta interna do container do frontend (ex: `3000`)                       |
+| `PORT_MACHINE_POSTGRES`   | Porta exposta na máquina para o PostgreSQL (ex: `5432`)                   |
+| `PORT_CONTAINER_POSTGRES` | Porta interna do container do PostgreSQL (ex: `5432`)                     |
 
 ## ⚙️ Configuração do Docker Compose Para Ambiente de Testes
 
@@ -134,8 +136,8 @@ services:
     build:
       context: ./backend
     container_name: gestao-backend
-    expose:
-      - "8080"
+    ports:
+      - "${PORT_MACHINE_BACKEND}:${PORT_CONTAINER_BACKEND}"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
 
@@ -143,15 +145,13 @@ services:
     build:
       context: ./frontend
       args:
-        ENV_FILE: .env.development
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
     container_name: gestao-frontend
-    expose:
-      - "3000"
-    environment:
-      - NODE_ENV=development
+    ports:
+      - "${PORT_MACHINE_FRONTEND}:${PORT_CONTAINER_FRONTEND}"
     depends_on:
       - backend
-  
+
   postgres:
     image: postgres:15
     container_name: gestao-postgres
@@ -162,21 +162,9 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
-
-  nginx:
-    image: nginx:alpine
-    container_name: gestao-nginx
-    ports:
-      - "4200:80"
-    depends_on:
-      - frontend
-      - backend
-    volumes:
-      - ./frontend/config/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - "${PORT_MACHINE_POSTGRES}:${PORT_CONTAINER_POSTGRES}"
 volumes:
   postgres_data:
-
 ```
 
 ## ⚙️ Configuração do Docker Compose Para Ambiente de Produção
@@ -191,7 +179,7 @@ services:
     image: ghcr.io/seu-usuario/seu-repositorio-backend:tag-a-definir # TODO: substitua com a imagem correta
     container_name: gestao-backend
     ports:
-      - "8080:8080"
+      - "${PORT_MACHINE_BACKEND}:${PORT_CONTAINER_BACKEND}"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
 
@@ -199,9 +187,7 @@ services:
     image: ghcr.io/seu-usuario/seu-repositorio-frontend:tag-a-definir # TODO: substitua com a imagem correta
     container_name: gestao-frontend
     ports:
-      - "3000:3000"
-    environment:
-      - NODE_ENV=production
+      - "${PORT_MACHINE_FRONTEND}:${PORT_CONTAINER_FRONTEND}"
     depends_on:
       - backend
 
@@ -215,11 +201,10 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "${PORT_MACHINE_POSTGRES}:${PORT_CONTAINER_POSTGRES}"
 
 volumes:
   postgres_data:
-
 ```
 
 ## 🚀 Executando o Projeto
@@ -227,11 +212,35 @@ volumes:
 Com todos os arquivos configurados corretamente, para executar o projeto com docker:
 
 ```bash
-POSTGRES_USER=test POSTGRES_PASSWORD=test POSTGRES_DB=test docker compose -f docker-compose-development.yml up -d --build
+POSTGRES_USER=test \
+POSTGRES_PASSWORD=test \
+POSTGRES_DB=test \
+NEXT_PUBLIC_API_URL=http://localhost:8080/api \
+PORT_MACHINE_BACKEND=8080 \
+PORT_CONTAINER_BACKEND=8080 \
+PORT_MACHINE_FRONTEND=3000 \
+PORT_CONTAINER_FRONTEND=3000 \
+PORT_MACHINE_POSTGRES=5432 \
+PORT_CONTAINER_POSTGRES=5432 \
+docker compose -f docker-compose-development.yml up --build
 ```
+Para parar o projeto com docker:
+
+```bash
+POSTGRES_USER=test \
+POSTGRES_PASSWORD=test \
+POSTGRES_DB=test \
+NEXT_PUBLIC_API_URL=http://localhost:8080/api \
+PORT_MACHINE_BACKEND=8080 \
+PORT_CONTAINER_BACKEND=8080 \
+PORT_MACHINE_FRONTEND=3000 \
+PORT_CONTAINER_FRONTEND=3000 \
+PORT_MACHINE_POSTGRES=5432 \
+PORT_CONTAINER_POSTGRES=5432 \
+docker compose -f docker-compose-development.yml down
 
 Após a conclusão, os serviços estarão disponíveis em:
 
-- 🌐 Frontend: `http://localhost:4200`
-- 🧠 API: `http://localhost:4200/api/(endpoints)`
-- 📄 Swagger/OpenAPI (se estiver em ambiente de desenvolvimento): `http://localhost:4200/openapi/v1.json`
+- 🌐 Frontend: `http://localhost:3000`
+- 🧠 API: `http://localhost:8080/api/(endpoints)`
+- 📄 Swagger/OpenAPI (se estiver em ambiente de desenvolvimento): `http://localhost:8080/swagger/index.html`
