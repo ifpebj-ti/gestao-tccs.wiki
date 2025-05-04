@@ -238,7 +238,7 @@ PORT_CONTAINER_FRONTEND=3000 \
 PORT_MACHINE_POSTGRES=5432 \
 PORT_CONTAINER_POSTGRES=5432 \
 docker compose -f docker-compose-development.yml down
-
+```
 Após a conclusão, os serviços estarão disponíveis em:
 
 - 🌐 Frontend: `http://localhost:3000`
