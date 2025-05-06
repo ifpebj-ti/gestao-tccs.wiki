@@ -239,6 +239,27 @@ PORT_MACHINE_POSTGRES=5432 \
 PORT_CONTAINER_POSTGRES=5432 \
 docker compose -f docker-compose-development.yml down
 ```
+
+⚠**Obs.:** Caso deseje rodar o `docker-compose-prod.yml` — que, ao invés de realizar o build da imagem Docker localmente via Dockerfile, busca as imagens diretamente do GitHub Container Registry (GHCR) — é imprescindível que você realize o login no GHCR antes, pois as imagens podem ser privadas.
+
+Para realizar o login, execute o seguinte comando no terminal:
+
+```
+echo <SEU_TOKEN> | docker login ghcr.io -u <SEU_USUARIO_GITHUB> --password-stdin
+```
+Substitua:
+
+* <SEU_TOKEN> por um Personal Access Token (PAT), que você pode criar [aqui](https://github.com/settings/tokens) com os escopos write:packages, read:packages e repo)
+* <SEU_USUARIO_GITHUB> pelo seu nome de usuário do GitHub (por exemplo: seunome)
+
+Se funcionar corretamente, você verá:
+```
+Login Succeeded
+```
+
+Após isso, pode rodar o comando do docker compose listado acima.
+
+## ☑ Conclusão
 Após a conclusão, os serviços estarão disponíveis em:
 
 - 🌐 Frontend: `http://localhost:3000`
