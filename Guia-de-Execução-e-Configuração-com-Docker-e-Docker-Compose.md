@@ -46,9 +46,6 @@ RUN npm install
 # Copia o restante da aplicação
 COPY . ./
 
-ARG NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-
 # Compila o projeto Next.js para produção
 RUN npm run build
 
@@ -116,7 +113,6 @@ Antes de rodar o Docker Compose, defina as seguintes variáveis de ambiente:
 | `POSTGRES_USER`           | Nome de usuário do banco de dados PostgreSQL                              |
 | `POSTGRES_PASSWORD`       | Senha do usuário do banco de dados                                        |
 | `POSTGRES_DB`             | Nome do banco de dados PostgreSQL                                         |
-| `NEXT_PUBLIC_API_URL`     | URL da API usada pelo frontend (ex: `http://localhost:8080/api`)          |
 | `PORT_MACHINE_BACKEND`    | Porta exposta na máquina para o backend (ex: `8080`)                      |
 | `PORT_CONTAINER_BACKEND`  | Porta interna do container do backend (ex: `8080`)                        |
 | `PORT_MACHINE_FRONTEND`   | Porta exposta na máquina para o frontend (ex: `3000`)                     |
@@ -144,8 +140,6 @@ services:
   frontend:
     build:
       context: ./frontend
-      args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
     container_name: gestao-frontend
     ports:
       - "${PORT_MACHINE_FRONTEND}:${PORT_CONTAINER_FRONTEND}"
@@ -215,7 +209,6 @@ Com todos os arquivos configurados corretamente, para executar o projeto com doc
 POSTGRES_USER=test \
 POSTGRES_PASSWORD=test \
 POSTGRES_DB=test \
-NEXT_PUBLIC_API_URL=http://localhost:8080/api \
 PORT_MACHINE_BACKEND=8080 \
 PORT_CONTAINER_BACKEND=8080 \
 PORT_MACHINE_FRONTEND=3000 \
@@ -230,7 +223,6 @@ Para parar o projeto com docker:
 POSTGRES_USER=test \
 POSTGRES_PASSWORD=test \
 POSTGRES_DB=test \
-NEXT_PUBLIC_API_URL=http://localhost:8080/api \
 PORT_MACHINE_BACKEND=8080 \
 PORT_CONTAINER_BACKEND=8080 \
 PORT_MACHINE_FRONTEND=3000 \
