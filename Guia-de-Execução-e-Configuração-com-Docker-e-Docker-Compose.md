@@ -32,7 +32,7 @@ Configuração do dockerfile para imagem do frontend
 
 ```dockerfile
 # Etapa 1: Build da aplicação
-FROM node:18-alpine AS builder
+FROM node:22-alpine AS builder
 
 # Define diretório de trabalho
 WORKDIR /app
@@ -114,11 +114,8 @@ Antes de rodar o Docker Compose, defina as seguintes variáveis de ambiente:
 | `POSTGRES_PASSWORD`       | Senha do usuário do banco de dados                                        |
 | `POSTGRES_DB`             | Nome do banco de dados PostgreSQL                                         |
 | `PORT_MACHINE_BACKEND`    | Porta exposta na máquina para o backend (ex: `8080`)                      |
-| `PORT_CONTAINER_BACKEND`  | Porta interna do container do backend (ex: `8080`)                        |
 | `PORT_MACHINE_FRONTEND`   | Porta exposta na máquina para o frontend (ex: `3000`)                     |
-| `PORT_CONTAINER_FRONTEND` | Porta interna do container do frontend (ex: `3000`)                       |
 | `PORT_MACHINE_POSTGRES`   | Porta exposta na máquina para o PostgreSQL (ex: `5432`)                   |
-| `PORT_CONTAINER_POSTGRES` | Porta interna do container do PostgreSQL (ex: `5432`)                     |
 
 ## ⚙️ Configuração do Docker Compose Para Ambiente de Testes
 
@@ -173,17 +170,27 @@ services:
     image: ghcr.io/ifpebj-ti/gestaotccs-backend:latest
     container_name: gestao-backend
     ports:
-      - "${PORT_MACHINE_BACKEND}:${PORT_CONTAINER_BACKEND}"
+      - "${PORT_MACHINE_BACKEND}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+    restart: unless-stopped
+    networks:
+      - front_net
+      - back_net
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   frontend:
     image: ghcr.io/ifpebj-ti/gestaotccs-frontend:latest
     container_name: gestao-frontend
     ports:
-      - "${PORT_MACHINE_FRONTEND}:${PORT_CONTAINER_FRONTEND}"
+      - "${PORT_MACHINE_FRONTEND}:3000"
+    restart: unless-stopped
     depends_on:
       - backend
+    networks:
+      - front_net
 
   postgres:
     image: postgres:15
@@ -195,10 +202,23 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "${PORT_MACHINE_POSTGRES}:${PORT_CONTAINER_POSTGRES}"
+      - "${PORT_MACHINE_POSTGRES}:5432"
+    restart: unless-stopped
+    networks:
+      - back_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
 volumes:
   postgres_data:
+
+networks:
+  front_net:
+  back_net:
 ```
 
 ## 🚀 Executando o Projeto
@@ -210,11 +230,8 @@ POSTGRES_USER=test \
 POSTGRES_PASSWORD=test \
 POSTGRES_DB=test \
 PORT_MACHINE_BACKEND=8080 \
-PORT_CONTAINER_BACKEND=8080 \
 PORT_MACHINE_FRONTEND=3000 \
-PORT_CONTAINER_FRONTEND=3000 \
 PORT_MACHINE_POSTGRES=5432 \
-PORT_CONTAINER_POSTGRES=5432 \
 docker compose -f docker-compose-development.yml up --build
 ```
 Para parar o projeto com docker:
@@ -224,11 +241,8 @@ POSTGRES_USER=test \
 POSTGRES_PASSWORD=test \
 POSTGRES_DB=test \
 PORT_MACHINE_BACKEND=8080 \
-PORT_CONTAINER_BACKEND=8080 \
 PORT_MACHINE_FRONTEND=3000 \
-PORT_CONTAINER_FRONTEND=3000 \
 PORT_MACHINE_POSTGRES=5432 \
-PORT_CONTAINER_POSTGRES=5432 \
 docker compose -f docker-compose-development.yml down
 ```
 
