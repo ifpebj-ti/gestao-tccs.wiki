@@ -107,15 +107,24 @@ Antes de configurar o docker compose, você precisa das seguintes variáveis de 
 
 Antes de rodar o Docker Compose, defina as seguintes variáveis de ambiente:
 
-| Variável                   | Descrição                                                                 |
-|---------------------------|---------------------------------------------------------------------------|
-| `ASPNETCORE_ENVIRONMENT`  | Define o ambiente de execução do backend (`Development` ou `Production`)  |
-| `POSTGRES_USER`           | Nome de usuário do banco de dados PostgreSQL                              |
-| `POSTGRES_PASSWORD`       | Senha do usuário do banco de dados                                        |
-| `POSTGRES_DB`             | Nome do banco de dados PostgreSQL                                         |
-| `PORT_MACHINE_BACKEND`    | Porta exposta na máquina para o backend (ex: `8080`)                      |
-| `PORT_MACHINE_FRONTEND`   | Porta exposta na máquina para o frontend (ex: `3000`)                     |
-| `PORT_MACHINE_POSTGRES`   | Porta exposta na máquina para o PostgreSQL (ex: `5432`)                   |
+| Variável                            | Descrição                                                                 |
+|-------------------------------------|---------------------------------------------------------------------------|
+| `ASPNETCORE_ENVIRONMENT`           | Define o ambiente de execução do backend (`Development` ou `Production`) |
+| `POSTGRES_USER`                    | Nome de usuário do banco de dados PostgreSQL                             |
+| `POSTGRES_PASSWORD`                | Senha do usuário do banco de dados                                       |
+| `POSTGRES_DB`                      | Nome do banco de dados PostgreSQL                                        |
+| `PORT_MACHINE_BACKEND`             | Porta exposta na máquina para o backend (ex: `8080`)                     |
+| `PORT_MACHINE_FRONTEND`            | Porta exposta na máquina para o frontend (ex: `3000`)                    |
+| `PORT_MACHINE_POSTGRES`            | Porta exposta na máquina para o PostgreSQL (ex: `5432`)                  |
+| `ConnectionStrings__DefaultConnection` | String de conexão completa com o banco PostgreSQL                    |
+| `JWT_SETTINGS__TOKEN_KEY`          | Chave secreta usada para assinar o token JWT                             |
+| `JWT_SETTINGS__ACCESSTOKEN_EXPIRATION_TIME` | Tempo de expiração do token de acesso em minutos             |
+| `MailSettings__Host`               | Host do servidor SMTP                                                    |
+| `MailSettings__Port`               | Porta do servidor SMTP                                                   |
+| `MailSettings__Name`               | Nome que aparecerá como remetente nos e-mails                           |
+| `MailSettings__EmailId`            | Endereço de e-mail remetente                                            |
+| `MailSettings__UserName`           | Nome de usuário para autenticação SMTP                                  |
+| `MailSettings__Password`           | Senha para autenticação SMTP                                            |
 
 ## ⚙️ Configuração do Docker Compose Para Ambiente de Testes
 
@@ -130,16 +139,25 @@ services:
       context: ./backend
     container_name: gestao-backend
     ports:
-      - "${PORT_MACHINE_BACKEND}:${PORT_CONTAINER_BACKEND}"
+      - "${PORT_MACHINE_BACKEND}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=${DEFAULTCONNECTION}
+      - JWT_SETTINGS__TOKEN_KEY=${TOKEN_KEY}
+      - JWT_SETTINGS__ACCESSTOKEN_EXPIRATION_TIME=${ACCESSTOKEN_EXPIRATION_TIME}
+      - MailSettings__Host=${MAILSETTINGS_HOST}
+      - MailSettings__Port=${MAILSETTINGS_PORT}
+      - MailSettings__Name=${MAILSETTINGS_NAME}
+      - MailSettings__EmailId=${MAILSETTINGS_EMAILID}
+      - MailSettings__UserName=${MAILSETTINGS_USERNAME}
+      - MailSettings__Password=${MAILSETTINGS_PASSWORD}
 
   frontend:
     build:
       context: ./frontend
     container_name: gestao-frontend
     ports:
-      - "${PORT_MACHINE_FRONTEND}:${PORT_CONTAINER_FRONTEND}"
+      - "${PORT_MACHINE_FRONTEND}:3000"
     depends_on:
       - backend
 
@@ -153,7 +171,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "${PORT_MACHINE_POSTGRES}:${PORT_CONTAINER_POSTGRES}"
+      - "${PORT_MACHINE_POSTGRES}:5432"
 volumes:
   postgres_data:
 ```
@@ -173,6 +191,15 @@ services:
       - "${PORT_MACHINE_BACKEND}:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=${DEFAULTCONNECTION}
+      - JWT_SETTINGS__TOKEN_KEY=${TOKEN_KEY}
+      - JWT_SETTINGS__ACCESSTOKEN_EXPIRATION_TIME=${ACCESSTOKEN_EXPIRATION_TIME}
+      - MailSettings__Host=${MAILSETTINGS_HOST}
+      - MailSettings__Port=${MAILSETTINGS_PORT}
+      - MailSettings__Name=${MAILSETTINGS_NAME}
+      - MailSettings__EmailId=${MAILSETTINGS_EMAILID}
+      - MailSettings__UserName=${MAILSETTINGS_USERNAME}
+      - MailSettings__Password=${MAILSETTINGS_PASSWORD}
     restart: unless-stopped
     networks:
       - front_net
@@ -226,23 +253,41 @@ networks:
 Com todos os arquivos configurados corretamente, para executar o projeto com docker:
 
 ```bash
-POSTGRES_USER=test \
-POSTGRES_PASSWORD=test \
-POSTGRES_DB=test \
+POSTGRES_USER=admin \
+POSTGRES_PASSWORD=secret \
+POSTGRES_DB=gestao_db \
 PORT_MACHINE_BACKEND=8080 \
 PORT_MACHINE_FRONTEND=3000 \
 PORT_MACHINE_POSTGRES=5432 \
+ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=gestao_db;Username=admin;Password=secret;" \
+JWT_SETTINGS__TOKEN_KEY=2jM7rS@JjIWAH<cN~+,yr2qF=e!9i£c4 \
+JWT_SETTINGS__ACCESSTOKEN_EXPIRATION_TIME=8 \
+MailSettings__Host=smtp.gmail.com \
+MailSettings__Port=587 \
+MailSettings__Name=Gestão Tcc \
+MailSettings__EmailId=seu@email.com \
+MailSettings__UserName=smtp_username \
+MailSettings__Password=smtp_password \
 docker compose -f docker-compose-development.yml up --build
 ```
 Para parar o projeto com docker:
 
 ```bash
-POSTGRES_USER=test \
-POSTGRES_PASSWORD=test \
-POSTGRES_DB=test \
+POSTGRES_USER=admin \
+POSTGRES_PASSWORD=secret \
+POSTGRES_DB=gestao_db \
 PORT_MACHINE_BACKEND=8080 \
 PORT_MACHINE_FRONTEND=3000 \
 PORT_MACHINE_POSTGRES=5432 \
+ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=gestao_db;Username=admin;Password=secret;" \
+JWT_SETTINGS__TOKEN_KEY=2jM7rS@JjIWAH<cN~+,yr2qF=e!9i£c4 \
+JWT_SETTINGS__ACCESSTOKEN_EXPIRATION_TIME=8 \
+MailSettings__Host=smtp.gmail.com \
+MailSettings__Port=587 \
+MailSettings__Name=Gestão Tcc \
+MailSettings__EmailId=seu@email.com \
+MailSettings__UserName=smtp_username \
+MailSettings__Password=smtp_password \
 docker compose -f docker-compose-development.yml down
 ```
 
