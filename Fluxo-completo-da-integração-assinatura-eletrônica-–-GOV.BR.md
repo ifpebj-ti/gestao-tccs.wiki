@@ -1,5 +1,3 @@
-# teste
-
 # 🔐 Integração com a API de Assinaturas do Gov.br
 
 Este documento descreve o fluxo completo de integração com a API de Assinaturas do Gov.br, desde o redirecionamento para login até a validação da assinatura digital.
