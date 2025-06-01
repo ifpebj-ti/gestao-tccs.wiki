@@ -101,7 +101,7 @@ ENTRYPOINT ["dotnet", "gestaotcc.WebApi.dll"]
 
 ## 🔑 Variáveis de Ambiente
 
-Antes de configurar o docker compose, você precisa das seguintes variáveis de ambiente:
+Antes de configurar o docker compose, você precisa criar um arquivo .env (utilize o .env.example como modelo) com as seguintes variáveis de ambiente:
 
 ## ✅ Variáveis de Ambiente Necessárias
 
@@ -253,42 +253,12 @@ networks:
 Com todos os arquivos configurados corretamente, para executar o projeto com docker:
 
 ```bash
-POSTGRES_USER=admin \
-POSTGRES_PASSWORD=secret \
-POSTGRES_DB=gestao_db \
-PORT_MACHINE_BACKEND=8080 \
-PORT_MACHINE_FRONTEND=3000 \
-PORT_MACHINE_POSTGRES=5432 \
-ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=gestao_db;Username=admin;Password=secret;" \
-JWT_SETTINGS__TOKEN_KEY='2jM7rS@JjIWAH<cN~+,yr2qF=e!9i£c4' \
-JWT_SETTINGS__ACCESSTOKEN_EXPIRATION_TIME=8 \
-MailSettings__Host=smtp.gmail.com \
-MailSettings__Port=587 \
-MailSettings__Name="Gestão Tcc" \
-MailSettings__EmailId=seu@email.com \
-MailSettings__UserName=smtp_username \
-MailSettings__Password=smtp_password \
-docker compose -f docker-compose-development.yml up --build
+docker compose --env-file .env -f docker-compose-development.yml up --build
 ```
 Para parar o projeto com docker:
 
 ```bash
-POSTGRES_USER=admin \
-POSTGRES_PASSWORD=secret \
-POSTGRES_DB=gestao_db \
-PORT_MACHINE_BACKEND=8080 \
-PORT_MACHINE_FRONTEND=3000 \
-PORT_MACHINE_POSTGRES=5432 \
-ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=gestao_db;Username=admin;Password=secret;" \
-JWT_SETTINGS__TOKEN_KEY='2jM7rS@JjIWAH<cN~+,yr2qF=e!9i£c4' \
-JWT_SETTINGS__ACCESSTOKEN_EXPIRATION_TIME=8 \
-MailSettings__Host=smtp.gmail.com \
-MailSettings__Port=587 \
-MailSettings__Name="Gestão Tcc" \
-MailSettings__EmailId=seu@email.com \
-MailSettings__UserName=smtp_username \
-MailSettings__Password=smtp_password \
-docker compose -f docker-compose-development.yml down
+docker compose --env-file .env -f docker-compose-development.yml down
 ```
 
 ⚠**Obs.:** Caso deseje rodar o `docker-compose-prod.yml` — que, ao invés de realizar o build da imagem Docker localmente via Dockerfile, busca as imagens diretamente do GitHub Container Registry (GHCR) — é imprescindível que você realize o login no GHCR antes, pois as imagens podem ser privadas.
