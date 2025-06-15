@@ -23,7 +23,14 @@ Antes de iniciar, verifique se os seguintes requisitos estão instalados em sua 
 │   ├── Dockerfile
 │   └── (projeto Next.js e arquivos relacionados)
 │
-├── docker-compose.yml
+├── prometheus/
+│   ├── prometheus.yml
+|
+├── promtail/
+│   ├── promtail-config.yml
+|
+├── docker-compose-prod.yml
+├── docker-compose-observability.yml
 └── docker-compose-development.yml
 ```
 ## 🌐 Dockerfile Frontend
@@ -125,13 +132,14 @@ Antes de rodar o Docker Compose, defina as seguintes variáveis de ambiente:
 | `MailSettings__EmailId`            | Endereço de e-mail remetente                                            |
 | `MailSettings__UserName`           | Nome de usuário para autenticação SMTP                                  |
 | `MailSettings__Password`           | Senha para autenticação SMTP                                            |
+| `COMBINATION_STRING_FOR_ACCESSCODE`  | String para geração de código de acesso                               |
 
 ## ⚙️ Configuração do Docker Compose Para Ambiente de Testes
 
 No arquivo `docker-compose-development.yml`, os quatros serviços principais são definidos:
 
 ```yaml
-version: '3.8'
+version: "3.8"
 
 services:
   backend:
@@ -151,15 +159,26 @@ services:
       - MailSettings__EmailId=${MAILSETTINGS_EMAILID}
       - MailSettings__UserName=${MAILSETTINGS_USERNAME}
       - MailSettings__Password=${MAILSETTINGS_PASSWORD}
-
+      - COMBINATION_STRING_FOR_ACCESSCODE=${COMBINATION_STRING_FOR_ACCESSCODE}
+    restart: unless-stopped
+    networks:
+      - front_net
+      - back_net
+      - observability-net
+    depends_on:
+      postgres:
+        condition: service_healthy
   frontend:
     build:
       context: ./frontend
     container_name: gestao-frontend
     ports:
       - "${PORT_MACHINE_FRONTEND}:3000"
+    restart: unless-stopped
     depends_on:
       - backend
+    networks:
+      - front_net
 
   postgres:
     image: postgres:15
@@ -172,8 +191,24 @@ services:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "${PORT_MACHINE_POSTGRES}:5432"
+    restart: unless-stopped
+    networks:
+      - back_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
 volumes:
   postgres_data:
+
+networks:
+  front_net:
+  back_net:
+  observability-net:
+    external: true
 ```
 
 ## ⚙️ Configuração do Docker Compose Para Ambiente de Produção
@@ -181,7 +216,7 @@ volumes:
 No arquivo `docker-compose-prod.yml`, os quatros serviços principais são definidos:
 
 ```yaml
-version: '3.8'
+version: "3.8"
 
 services:
   backend:
@@ -200,10 +235,12 @@ services:
       - MailSettings__EmailId=${MAILSETTINGS_EMAILID}
       - MailSettings__UserName=${MAILSETTINGS_USERNAME}
       - MailSettings__Password=${MAILSETTINGS_PASSWORD}
+      - COMBINATION_STRING_FOR_ACCESSCODE=${COMBINATION_STRING_FOR_ACCESSCODE}
     restart: unless-stopped
     networks:
       - front_net
       - back_net
+      - observability-net
     depends_on:
       postgres:
         condition: service_healthy
@@ -234,7 +271,7 @@ services:
     networks:
       - back_net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -246,19 +283,111 @@ volumes:
 networks:
   front_net:
   back_net:
+  observability-net:
+    external: true
+```
+## ⚙️ Configuração do Docker Compose Para stack de Observabilidade
+
+No arquivo `docker-compose-observability.yml`, os quatros serviços principais são definidos:
+
+```yaml
+version: "3.8"
+
+services:
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "${PORT_MACHINE_PROMETHEUS}:9090"
+    networks:
+      - observability-net
+
+  loki:
+    image: grafana/loki
+    container_name: loki
+    command: -config.file=/etc/loki/local-config.yaml
+    ports:
+      - "${PORT_MACHINE_LOKI}:3100"
+    networks:
+      - observability-net
+
+  promtail:
+    image: grafana/promtail
+    container_name: promtail
+    volumes:
+      - ./promtail/promtail-config.yml:/etc/promtail/config.yml
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+    networks:
+      - observability-net
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "${PORT_MACHINE_GRAFANA}:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+      - loki
+    networks:
+      - observability-net
+
+volumes:
+  grafana_data:
+
+networks:
+  observability-net:
+    external: true
+```
+
+
+⚠**Obs.:** Antes de rodar o docker compose, precisamos criar uma rede que vai servir para a comunicação entre a stack de observabilidade e da aplicação
+```bash
+
+docker network create observability-net
+
 ```
 
 ## 🚀 Executando o Projeto
 
-Com todos os arquivos configurados corretamente, para executar o projeto com docker:
+Com todos os arquivos configurados corretamente, para executar a aplicação com docker:
 
 ```bash
 docker compose --env-file .env -f docker-compose-development.yml up --build
 ```
-Para parar o projeto com docker:
+Para parar a aplicação com docker:
 
 ```bash
 docker compose --env-file .env -f docker-compose-development.yml down
+```
+
+Para rodar a stack de observabilidade:
+
+```bash
+docker compose --env-file .env -f docker-compose-observability.yml up --build
+```
+Para parar a stack de observabilidade:
+
+```bash
+docker compose --env-file .env -f docker-compose-observability.yml down
+```
+
+Para rodar o ambiente de produção da aplicação:
+
+```bash
+docker compose --env-file .env -f docker-compose-prod.yml up --build
+```
+Para parar a stack de observabilidade:
+
+```bash
+docker compose --env-file .env -f docker-compose-prod.yml down
 ```
 
 ⚠**Obs.:** Caso deseje rodar o `docker-compose-prod.yml` — que, ao invés de realizar o build da imagem Docker localmente via Dockerfile, busca as imagens diretamente do GitHub Container Registry (GHCR) — é imprescindível que você realize o login no GHCR antes, pois as imagens podem ser privadas.
