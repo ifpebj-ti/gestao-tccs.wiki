@@ -133,6 +133,19 @@ Antes de rodar o Docker Compose, defina as seguintes variáveis de ambiente:
 | `MailSettings__UserName`           | Nome de usuário para autenticação SMTP                                  |
 | `MailSettings__Password`           | Senha para autenticação SMTP                                            |
 | `COMBINATION_STRING_FOR_ACCESSCODE`  | String para geração de código de acesso                               |
+| `MINIO_SETTINGS__ENDPOINT`  | Endpoint em que o minio se comunica                                            |
+| `MINIO_SETTINGS__DOMAIN`  | Dominio público a ser usado em ambiente de prod                                  |
+| `MINIO_SETTINGS__ACCESS_KEY`  | Usuário de acesso do minio                                                   |
+| `MINIO_SETTINGS__SECRET_KEY`  | Senha do usuário de acesso do minio                                          |
+| `MINIO_SETTINGS__BUCKET_NAME`  | Nome do bucket que o minio usa para armazenar os objects                    |
+| `MINIO_ROOT_USER`  | Usuário de acesso do minio                                                              |
+| `MINIO_ROOT_PASSWORD`  | Senha do usuário de acesso do minio                                                 |
+| `PORT_MACHINE_API_MINIO`  | Porta da api do minio                                                            |
+| `PORT_MACHINE_WEB_MINIO`  | Porta da interface web do minio                                                  |
+| `PORT_MACHINE_PROMETHEUS`  | Porta da interface web do prometheus                                            |
+| `PORT_MACHINE_LOKI`  | Porta do loki                                                                         |
+| `PORT_MACHINE_GRAFANA`  | Porta da interface web do grafana                                                  |
+
 
 ## ⚙️ Configuração do Docker Compose Para Ambiente de Testes
 
@@ -160,6 +173,11 @@ services:
       - MailSettings__UserName=${MAILSETTINGS_USERNAME}
       - MailSettings__Password=${MAILSETTINGS_PASSWORD}
       - COMBINATION_STRING_FOR_ACCESSCODE=${COMBINATION_STRING_FOR_ACCESSCODE}
+      - MINIO_SETTINGS__ENDPOINT=${MINIO_ENDPOINT}
+      - MINIO_SETTINGS__DOMAIN=${MINIO_DOMAIN}
+      - MINIO_SETTINGS__ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SETTINGS__SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_SETTINGS__BUCKET_NAME=${MINIO_BUCKET_NAME}
     restart: unless-stopped
     networks:
       - front_net
@@ -168,9 +186,14 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      minio:
+        condition: service_started
+
   frontend:
     build:
       context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
     container_name: gestao-frontend
     ports:
       - "${PORT_MACHINE_FRONTEND}:3000"
@@ -201,8 +224,26 @@ services:
       retries: 5
       start_period: 10s
 
+  minio:
+    image: minio/minio
+    container_name: gestao-minio
+    ports:
+      - "${PORT_MACHINE_API_MINIO}:9000"
+      - "${PORT_MACHINE_WEB_MINIO}:9001"
+    volumes:
+      - minio_data:/data
+    environment:
+      - MINIO_ROOT_USER=${MINIO_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    networks:
+      - back_net
+      - observability-net
+
 volumes:
   postgres_data:
+  minio_data:
 
 networks:
   front_net:
@@ -236,6 +277,11 @@ services:
       - MailSettings__UserName=${MAILSETTINGS_USERNAME}
       - MailSettings__Password=${MAILSETTINGS_PASSWORD}
       - COMBINATION_STRING_FOR_ACCESSCODE=${COMBINATION_STRING_FOR_ACCESSCODE}
+      - MINIO_SETTINGS__ENDPOINT=${MINIO_ENDPOINT}
+      - MINIO_SETTINGS__DOMAIN=${MINIO_DOMAIN}
+      - MINIO_SETTINGS__ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SETTINGS__SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_SETTINGS__BUCKET_NAME=${MINIO_BUCKET_NAME}
     restart: unless-stopped
     networks:
       - front_net
@@ -277,8 +323,26 @@ services:
       retries: 5
       start_period: 10s
 
+  minio:
+    image: minio/minio
+    container_name: gestao-minio
+    ports:
+      - "${PORT_MACHINE_API_MINIO}:9000"
+      - "${PORT_MACHINE_WEB_MINIO}:9001"
+    volumes:
+      - minio_data:/data
+    environment:
+      - MINIO_ROOT_USER=${MINIO_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+    networks:
+      - back_net
+      - observability-net
+
 volumes:
   postgres_data:
+  minio_data:
 
 networks:
   front_net:
