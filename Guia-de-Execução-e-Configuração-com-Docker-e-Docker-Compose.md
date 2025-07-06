@@ -411,6 +411,55 @@ networks:
     external: true
 ```
 
+## ⚙️ Configuração do Docker Compose Para Stack de Gerenciamento
+
+No arquivo `docker-compose-management.yml`, os dois serviços principais são definidos:
+```yaml
+
+version: '3.8'
+
+services:
+  portainer:
+    image: portainer/portainer-ee:latest # Usando a business edition do Portainer
+    container_name: portainer
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "9443:9443" # Interface web HTTPS do Portainer
+      - "8000:8000" # Agente do Portainer
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - management-net
+
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: npm
+    restart: unless-stopped
+    ports:
+      - "80:80" # Tráfego HTTP público
+      - "443:443" # Tráfego HTTPS público
+      - "81:81" # Interface de administração do NPM
+    volumes:
+      - npm_data:/data
+      - npm_letsencrypt:/etc/letsencrypt
+    networks:
+      - management-net
+
+networks:
+  management-net:
+    name: management-net
+
+volumes:
+  portainer_data:
+  npm_data:
+  npm_letsencrypt:
+
+
+```
+
 
 ⚠**Obs.:** Antes de rodar o docker compose, precisamos criar uma rede que vai servir para a comunicação entre a stack de observabilidade e da aplicação
 ```bash
@@ -435,7 +484,7 @@ docker compose --env-file .env -f docker-compose-development.yml down
 Para rodar a stack de observabilidade:
 
 ```bash
-docker compose --env-file .env -f docker-compose-observability.yml up --build
+docker compose --env-file .env -f docker-compose-observability.yml up
 ```
 Para parar a stack de observabilidade:
 
@@ -446,12 +495,23 @@ docker compose --env-file .env -f docker-compose-observability.yml down
 Para rodar o ambiente de produção da aplicação:
 
 ```bash
-docker compose --env-file .env -f docker-compose-prod.yml up --build
+docker compose --env-file .env -f docker-compose-prod.yml up
 ```
-Para parar a stack de observabilidade:
+Para parar o ambiente de produção da aplicação:
 
 ```bash
 docker compose --env-file .env -f docker-compose-prod.yml down
+```
+
+Para rodar a stack de gerenciamento:
+
+```bash
+docker compose -f docker-compose-management.yml up
+```
+Para parar a stack de gerenciamento:
+
+```bash
+docker compose -f docker-compose-management.yml down
 ```
 
 ⚠**Obs.:** Caso deseje rodar o `docker-compose-prod.yml` — que, ao invés de realizar o build da imagem Docker localmente via Dockerfile, busca as imagens diretamente do GitHub Container Registry (GHCR) — é imprescindível que você realize o login no GHCR antes, pois as imagens podem ser privadas.
