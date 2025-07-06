@@ -38,3 +38,4 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Guia de Boas Práticas de Desenvolvimento Seguro](https://github.com/ifpebj-ti/gestao-tccs/wiki/Guia-de-Boas-Pr%C3%A1ticas-de-Desenvolvimento-Seguro)
 - [Guia de Execução e Configuração com Docker e Docker Compose](https://github.com/ifpebj-ti/gestao-tccs/wiki/Guia-de-Execução-e-Configuração-com-Docker-e-Docker-Compose)
 - [Documento de Modelagem de Dados](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documento-de-Modelagem-de-Dados)
+- [Plano de Testes](https://github.com/ifpebj-ti/gestao-tccs/wiki/Plano-de-testes)
