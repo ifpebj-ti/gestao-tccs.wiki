@@ -413,7 +413,7 @@ networks:
 
 ## ⚙️ Configuração do Docker Compose Para Stack de Gerenciamento
 
-No arquivo `docker-compose-management.yml`, os dois serviços principais são definidos:
+No arquivo `docker-compose-management.yml`, o serviço do Portainer é definido:
 ```yaml
 
 version: '3.8'
@@ -434,6 +434,23 @@ services:
     networks:
       - management-net
 
+networks:
+  management-net:
+    name: management-net
+
+volumes:
+  portainer_data:
+
+```
+
+## ⚙️ Configuração do Docker Compose Para Stack do NPM
+
+No arquivo `docker-compose-npm.yml`, o serviço do Ngnix Proxy Manager é definido:
+```yaml
+
+version: '3.8'
+
+services:
   npm:
     image: jc21/nginx-proxy-manager:latest
     container_name: npm
@@ -450,16 +467,13 @@ services:
 
 networks:
   management-net:
-    name: management-net
+    external: true
 
 volumes:
-  portainer_data:
   npm_data:
   npm_letsencrypt:
 
-
 ```
-
 
 ⚠**Obs.:** Antes de rodar o docker compose, precisamos criar uma rede que vai servir para a comunicação entre a stack de observabilidade e da aplicação
 ```bash
@@ -512,6 +526,17 @@ Para parar a stack de gerenciamento:
 
 ```bash
 docker compose -f docker-compose-management.yml down
+```
+
+Para rodar a stack do NPM:
+
+```bash
+docker compose -f docker-compose-npm.yml up
+```
+Para parar a stack do NPM:
+
+```bash
+docker compose -f docker-compose-npm.yml down
 ```
 
 ⚠**Obs.:** Caso deseje rodar o `docker-compose-prod.yml` — que, ao invés de realizar o build da imagem Docker localmente via Dockerfile, busca as imagens diretamente do GitHub Container Registry (GHCR) — é imprescindível que você realize o login no GHCR antes, pois as imagens podem ser privadas.
