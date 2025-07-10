@@ -7,13 +7,13 @@ Este documento detalha os cenários de teste para as funcionalidades do sistema,
 | Caso de Uso | Número de Testes |
 | --- | --- |
 | Usuário (User) | 14 |
-| TCC | 41 |
-| Assinatura (Signature) | 16 |
+| TCC | 44 |
+| Assinatura (Signature) | 19 |
 | Código de Acesso (Access Code) | 9 |
 | Autenticação (Auth) | 17 |
 | Home | 5 |
 | Perfil (Profile) | 2 |
-| **Total Geral** | 104 |
+| **Total Geral** | 110 |
 
 ## Detalhes dos Testes por Caso de Uso
 
@@ -81,6 +81,9 @@ Este documento detalha os cenários de teste para as funcionalidades do sistema,
 | Tenta verificar um código de convite TCC que é inválido (`IsValidCode = false`). | Tenta verificar um código de convite TCC que é inválido (`IsValidCode = false`). | Retorna falha (`IsSuccess = false`), status 409 e mensagem "Erro ao verificar código". |
 | Tenta verificar um código de convite TCC com um código que não corresponde ao código armazenado. | Tenta verificar um código de convite TCC com um código que não corresponde ao código armazenado. | Retorna falha (`IsSuccess = false`), status 409 e mensagem "Erro ao verificar código". |
 | Verifica um código de convite TCC válido. | Verifica um código de convite TCC válido. | Retorna sucesso (`IsSuccess = true`), a operação é realizada com sucesso, o `IsValidCode` do convite TCC é definido como `false`, e o convite é atualizado. |
+| Reenvia o código de convite para um TCC | Tenta reenviar o código de convite para um TCC que não existe. | Retorna falha (`IsSuccess = false`), status 404 e mensagem "Erro ao gerar novo código de acesso". |
+| Reenvia o código de convite para um TCC | Tenta reenviar o código de convite para um TCC onde o convite não foi encontrado. | Retorna falha (`IsSuccess = false`), status 404 e mensagem "Erro ao gerar novo código de acesso". |
+| Reenvia o código de convite para um TCC | Reenvia com sucesso o código de convite, gera um novo código, atualiza o convite e envia o e-mail. | Retorna sucesso (`IsSuccess = true`), o código do convite é atualizado, `IsValidCode` se torna `true`, e o método de atualização do TCC e envio de e-mail são chamados. |
 
 ### Casos de Uso de Assinatura (Signature Use Cases)
 
@@ -102,6 +105,9 @@ Este documento detalha os cenários de teste para as funcionalidades do sistema,
 | Tenta assinar um documento com um arquivo inválido (ex: vazio). | Tenta assinar um documento com um arquivo inválido (ex: vazio). | Retorna falha (`IsSuccess = false`) e status 409. |
 | Tenta assinar um documento que o usuário já assinou. | Tenta assinar um documento que o usuário já assinou. | Retorna falha (`IsSuccess = false`) e status 409. |
 | Assina um documento e todas as assinaturas pendentes para aquele passo são concluídas. | Assina um documento e todas as assinaturas pendentes para aquele passo são concluídas. | Retorna sucesso (`IsSuccess = true`) e o documento é enviado. O passo do TCC é movido para o próximo, se aplicável. |
+| Baixa todos os documentos | Tenta baixar documentos de um TCC que não existe. | Retorna falha (`IsSuccess = false`), status 404 e mensagem "Erro ao carregar arquivos". |
+| Baixa todos os documentos | Tenta baixar documentos de um TCC, mas o arquivo ZIP retornado está vazio. | Retorna falha (`IsSuccess = false`), status 404 e mensagem "Erro ao carregar arquivos". |
+| Baixa todos os documentos | Baixa com sucesso todos os documentos de um TCC, retornando um arquivo ZIP válido. | Retorna sucesso (`IsSuccess = true`), com o nome da pasta e os bytes do arquivo ZIP. |
 
 ### Casos de Uso de Código de Acesso (Access Code Use Cases)
 
