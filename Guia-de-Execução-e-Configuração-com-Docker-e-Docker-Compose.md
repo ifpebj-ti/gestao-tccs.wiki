@@ -31,6 +31,8 @@ Antes de iniciar, verifique se os seguintes requisitos estão instalados em sua 
 |
 ├── docker-compose-prod.yml
 ├── docker-compose-observability.yml
+├── docker-compose-management.yml
+├── docker-compose-npm.yml
 └── docker-compose-development.yml
 ```
 ## 🌐 Dockerfile Frontend
