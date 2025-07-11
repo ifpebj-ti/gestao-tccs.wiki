@@ -577,8 +577,8 @@ E-mail: dev-test@gmail.com
 Senha: Senha@123
 
 ## 🔔 Arquivos de dashboards do grafana
-[Metrics - Gestão backend.json](https://github.com/user-attachments/files/21173380/Metrics.-.Gestao.backend.json)
-[Logs - Gestao backend.json](https://github.com/user-attachments/files/21173382/Logs.-.Gestao.backend.json)
+[Metrics](https://grafana.com/grafana/dashboards/20568-opentelemetry-dotnet-webapi)
+[Logs](https://grafana.com/grafana/dashboards/13639-logs-app)
 
 
 ## ☑ Conclusão
