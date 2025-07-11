@@ -560,6 +560,27 @@ Login Succeeded
 
 Após isso, pode rodar o comando do docker compose listado acima.
 
+## ⚙️ Configuração do minio
+
+Com os containers rodando, precisamos configurar o minio.
+Acesse http://localhost:9001
+Informe suas credênciais (MINIO_ROOT_USER e MINIO_ROOT_PASSWORD)
+Após acessar, crie um bucket (É importante que tenha o mesmo nome/valor que MINIO_SETTINGS__BUCKET_NAME)
+Feito isso, faça o upload do seguinte diretório (Extraia antes de mandar)
+[templates.zip](https://github.com/user-attachments/files/21173212/templates.zip)
+Pronto, minio configurado.
+
+## 🔔 Usuário de teste
+
+Ao rodar o backend e o banco pela primeira vez, as seeds e as migrations vão executar. Nisso, configuramos um usuário que podemos usar para (e apenas para) Logar e cadastrar os outros usuários que poderam acessar a plataforma (Admins, Supervisores, Coordenadores, Docentes).
+E-mail: dev-test@gmail.com
+Senha: Senha@123
+
+## 🔔 Arquivos de dashboards do grafana
+[Metrics - Gestão backend.json](https://github.com/user-attachments/files/21173380/Metrics.-.Gestao.backend.json)
+[Logs - Gestao backend.json](https://github.com/user-attachments/files/21173382/Logs.-.Gestao.backend.json)
+
+
 ## ☑ Conclusão
 Após a conclusão, os serviços estarão disponíveis em:
 
