@@ -576,7 +576,7 @@ Ao rodar o backend e o banco pela primeira vez, as seeds e as migrations vão ex
 E-mail: dev-test@gmail.com
 Senha: Senha@123
 
-## 🔔 Arquivos de dashboards do grafana
+## 🔔 Links dashboards do grafana
 [Metrics](https://grafana.com/grafana/dashboards/20568-opentelemetry-dotnet-webapi)
 [Logs](https://grafana.com/grafana/dashboards/13639-logs-app)
 
