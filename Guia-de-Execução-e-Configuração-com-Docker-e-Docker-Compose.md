@@ -146,6 +146,8 @@ Antes de rodar o Docker Compose, defina as seguintes variáveis de ambiente:
 | `PORT_MACHINE_WEB_MINIO`  | Porta da interface web do minio                                                  |
 | `PORT_MACHINE_PROMETHEUS`  | Porta da interface web do prometheus                                            |
 | `PORT_MACHINE_LOKI`  | Porta do loki                                                                         |
+| `CORS_SETTINGS__URL_FRONT`  | Url para o cors                                                                |
+| `MINIO_BROWSER_REDIRECT_URL`  | Url que indica qual o servidor do minio o ws vai ser redirecionado           |
 | `PORT_MACHINE_GRAFANA`  | Porta da interface web do grafana                                                  |
 
 
@@ -180,6 +182,7 @@ services:
       - MINIO_SETTINGS__ACCESS_KEY=${MINIO_ACCESS_KEY}
       - MINIO_SETTINGS__SECRET_KEY=${MINIO_SECRET_KEY}
       - MINIO_SETTINGS__BUCKET_NAME=${MINIO_BUCKET_NAME}
+      - CORS_SETTINGS__URL_FRONT=${CORS_SETTINGS_URL_FRONT}
     restart: unless-stopped
     networks:
       - front_net
@@ -194,16 +197,17 @@ services:
   frontend:
     build:
       context: ./frontend
-      args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
     container_name: gestao-frontend
     ports:
       - "${PORT_MACHINE_FRONTEND}:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
     restart: unless-stopped
     depends_on:
       - backend
     networks:
       - front_net
+      - management-net
 
   postgres:
     image: postgres:15
@@ -237,11 +241,13 @@ services:
     environment:
       - MINIO_ROOT_USER=${MINIO_USER}
       - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
+      - MINIO_BROWSER_REDIRECT_URL=${MINIO_REDIRECT}
     command: server /data --console-address ":9001"
     restart: unless-stopped
     networks:
       - back_net
       - observability-net
+      - management-net
 
 volumes:
   postgres_data:
@@ -251,6 +257,8 @@ networks:
   front_net:
   back_net:
   observability-net:
+    external: true
+  management-net:
     external: true
 ```
 
@@ -284,11 +292,13 @@ services:
       - MINIO_SETTINGS__ACCESS_KEY=${MINIO_ACCESS_KEY}
       - MINIO_SETTINGS__SECRET_KEY=${MINIO_SECRET_KEY}
       - MINIO_SETTINGS__BUCKET_NAME=${MINIO_BUCKET_NAME}
+      - CORS_SETTINGS__URL_FRONT=${CORS_SETTINGS_URL_FRONT}
     restart: unless-stopped
     networks:
       - front_net
       - back_net
       - observability-net
+      - management-net
     depends_on:
       postgres:
         condition: service_healthy
@@ -298,11 +308,14 @@ services:
     container_name: gestao-frontend
     ports:
       - "${PORT_MACHINE_FRONTEND}:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
     restart: unless-stopped
     depends_on:
       - backend
     networks:
       - front_net
+      - management-net
 
   postgres:
     image: postgres:15
@@ -336,11 +349,13 @@ services:
     environment:
       - MINIO_ROOT_USER=${MINIO_USER}
       - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
+      - MINIO_BROWSER_REDIRECT_URL=${MINIO_REDIRECT}
     command: server /data --console-address ":9001"
     restart: unless-stopped
     networks:
       - back_net
       - observability-net
+      - management-net
 
 volumes:
   postgres_data:
@@ -350,6 +365,8 @@ networks:
   front_net:
   back_net:
   observability-net:
+    external: true
+  management-net:
     external: true
 ```
 ## ⚙️ Configuração do Docker Compose Para stack de Observabilidade
