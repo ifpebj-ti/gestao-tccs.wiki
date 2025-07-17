@@ -584,7 +584,8 @@ Acesse http://localhost:9001
 Informe suas credênciais (MINIO_ROOT_USER e MINIO_ROOT_PASSWORD)
 Após acessar, crie um bucket (É importante que tenha o mesmo nome/valor que MINIO_SETTINGS__BUCKET_NAME)
 Feito isso, faça o upload do seguinte diretório (Extraia antes de mandar)
-[templates.zip](https://github.com/user-attachments/files/21173212/templates.zip)
+[templates.zip](https://github.com/user-attachments/files/21271022/templates.zip)
+
 Pronto, minio configurado.
 
 ## 🔔 Usuário de teste
