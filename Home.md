@@ -4,6 +4,8 @@ Este espaço foi criado para fornecer uma visão detalhada sobre o **Projeto de 
 
 **Sprint Report:** [Projeto de Gestão de TCC](https://www.canva.com/design/DAGh_ZYGJIU/DeUaCWVwHXBVTCGFuHegUQ/view?utm_content=DAGh_ZYGJIU&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=h4f6ccb1873)
 
+**Apresentação do Projeto:** [GradusFlow - 17/07/2025](https://www.canva.com/design/DAGtYRsWxXc/5UPshb4zug7go28ouA6DTA/view?utm_content=DAGtYRsWxXc&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=he8ad38e25b)
+
 ## 🔎 Visão Geral do Projeto
 O **Projeto de Gestão de TCC** tem como objetivo tornar a supervisão e o acompanhamento dos TCCs mais eficientes, minimizando problemas enfrentados pelos orientadores e garantindo maior organização no fluxo de trabalho. A plataforma permitirá a digitalização e assinatura eletrônica de documentos, reduzindo burocracias e agilizando processos.
 
