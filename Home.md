@@ -6,6 +6,8 @@ Este espaço foi criado para fornecer uma visão detalhada sobre o **Projeto de 
 
 **Apresentação do Projeto:** [GradusFlow - 17/07/2025](https://www.canva.com/design/DAGtYRsWxXc/5UPshb4zug7go28ouA6DTA/view?utm_content=DAGtYRsWxXc&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=he8ad38e25b)
 
+**Vídeo da Apresentação do Projeto:** [GradusFlow - Vídeo Apresentação](https://drive.google.com/file/d/1ZuzB15uuAfqVfo1uQV0n-rBZBygeeWex/view?usp=sharing)
+
 ## 🔎 Visão Geral do Projeto
 O **Projeto de Gestão de TCC** tem como objetivo tornar a supervisão e o acompanhamento dos TCCs mais eficientes, minimizando problemas enfrentados pelos orientadores e garantindo maior organização no fluxo de trabalho. A plataforma permitirá a digitalização e assinatura eletrônica de documentos, reduzindo burocracias e agilizando processos.
 
