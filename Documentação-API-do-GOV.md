@@ -1,4 +1,4 @@
-# 📝 Solicitação de Acesso à API de Assinatura Digital Gov.br
+# 📝 Solicitação de Acesso à API de Assinatura Digital e Login único Gov.br
 
 ## ✅ Quem pode utilizar este serviço?
 
