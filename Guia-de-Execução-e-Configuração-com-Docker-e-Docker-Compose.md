@@ -149,6 +149,11 @@ Antes de rodar o Docker Compose, defina as seguintes variáveis de ambiente:
 | `CORS_SETTINGS__URL_FRONT`  | Url para o cors                                                                |
 | `MINIO_BROWSER_REDIRECT_URL`  | Url que indica qual o servidor do minio o ws vai ser redirecionado           |
 | `PORT_MACHINE_GRAFANA`  | Porta da interface web do grafana                                                  |
+| `PORT_FRONTEND_TEMPO`  | Porta do frontend para o grafana conectar                                           |
+| `PORT_SEND_TRACES_TEMPO`  | Porta para enviar os traces                                                      |
+| `HOME_PATH`  | Caminho para do seu projeto. Usado para o prometheus e o tempo acharem os arquivos de config  |
+| `URL_TEMPO`  | Url para o backend enviar os traces                                                           |
+| `URL_LOKI`  | Url para o backend enviar os logs                                                              |
 
 
 ## ⚙️ Configuração do Docker Compose Para Ambiente de Testes
@@ -183,6 +188,8 @@ services:
       - MINIO_SETTINGS__SECRET_KEY=${MINIO_SECRET_KEY}
       - MINIO_SETTINGS__BUCKET_NAME=${MINIO_BUCKET_NAME}
       - CORS_SETTINGS__URL_FRONT=${CORS_SETTINGS_URL_FRONT}
+      - URL_TEMPO=${URL_TEMPO}
+      - URL_LOKI=${URL_LOKI}
     restart: unless-stopped
     networks:
       - front_net
@@ -293,6 +300,8 @@ services:
       - MINIO_SETTINGS__SECRET_KEY=${MINIO_SECRET_KEY}
       - MINIO_SETTINGS__BUCKET_NAME=${MINIO_BUCKET_NAME}
       - CORS_SETTINGS__URL_FRONT=${CORS_SETTINGS_URL_FRONT}
+      - URL_TEMPO=${URL_TEMPO}
+      - URL_LOKI=${URL_LOKI}
     restart: unless-stopped
     networks:
       - front_net
@@ -381,11 +390,12 @@ services:
     image: prom/prometheus
     container_name: prometheus
     volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ${HOME_PATH}/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
       - "${PORT_MACHINE_PROMETHEUS}:9090"
     networks:
       - observability-net
+    restart: unless-stopped
 
   loki:
     image: grafana/loki
@@ -395,19 +405,26 @@ services:
       - "${PORT_MACHINE_LOKI}:3100"
     networks:
       - observability-net
+    restart: unless-stopped
 
-  promtail:
-    image: grafana/promtail
-    container_name: promtail
+  tempo:
+    image: grafana/tempo:latest
+    container_name: tempo
+    command: [ "-config.file=/etc/tempo.yaml" ]
+    ports:
+      - "${PORT_FRONTEND_TEMPO}:3200"
+      - "${PORT_SEND_TRACES_TEMPO}:4318"
     volumes:
-      - ./promtail/promtail-config.yml:/etc/promtail/config.yml
-      - /var/lib/docker/containers:/var/lib/docker/containers:ro
-      - /var/run/docker.sock:/var/run/docker.sock
-    command: -config.file=/etc/promtail/config.yml
-    depends_on:
-      - loki
+      - ${HOME_PATH}/tempo/tempo-config.yaml:/etc/tempo.yaml
+      - tempo_data:/var/tempo
     networks:
       - observability-net
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3200/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
   grafana:
     image: grafana/grafana
@@ -421,12 +438,17 @@ services:
       - loki
     networks:
       - observability-net
+      - management-net
+    restart: unless-stopped
 
 volumes:
   grafana_data:
+  tempo_data:
 
 networks:
   observability-net:
+    external: true
+  management-net:
     external: true
 ```
 
@@ -587,6 +609,11 @@ Feito isso, faça o upload do seguinte diretório (Extraia antes de mandar)
 [templates.zip](https://github.com/user-attachments/files/21271022/templates.zip)
 
 Pronto, minio configurado.
+
+## ⚙️ Dashboards Grafana
+[Metricas](https://github.com/user-attachments/files/22673854/Metrics.-.Gestao.backend-1759463777029.json)
+[Logs](https://github.com/user-attachments/files/22673858/Logs.-.Gestao.backend-1759463792194.json)
+
 
 ## 🔔 Usuário de teste
 
