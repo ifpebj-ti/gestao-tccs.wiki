@@ -25,7 +25,24 @@ Gherkin é uma linguagem de domínio específico que permite descrever comportam
 **Eu quero** fazer login com minhas credenciais  
 **Para** acessar as funcionalidades do sistema de gestão de TCCs
 
-#### Cenário 1.1: Login bem-sucedido como aluno
+#### Cenário 1.1: Primeiro acesso como aluno ✅ 
+
+```gherkin
+Dado que recebi o código de acesso por e-mail
+Dado que estou na página de login do sistema
+E clico em Primeiro acesso
+Quando eu insiro meu e-mail e código de acesso
+Sou redirecionado para a tela de cadastro
+E informo os dados corretamente
+E clico em continuar
+o Cadastro é realizado.
+E recebo e-mail com informações 
+E sou redirecionado para a criação de uma nova senha
+Ao clicar realizar o cadastro
+E recebo e-mail com a confirmação
+```
+
+#### Cenário 1.2: Login bem-sucedido como aluno ✅
 
 ```gherkin
 Dado que estou na página de login do sistema
@@ -34,11 +51,11 @@ Quando eu insiro meu nome de usuário
 E insiro minha senha
 E clico no botão "Entrar"
 Então devo ser redirecionado para o dashboard do aluno
-E devo visualizar meu nome e matrícula no cabeçalho
+E devo visualizar meu nome e perfil no ícone do usuário
 E devo ter acesso às funcionalidades de aluno
 ```
 
-#### Cenário 1.2: Login bem-sucedido como orientador ✅ 
+#### Cenário 1.3: Login bem-sucedido como orientador ✅ 
 
 ```gherkin
 Dado que estou na página de login do sistema
@@ -49,7 +66,7 @@ E clico no botão "Entrar"
 Então devo ser redirecionado para o dashboard do orientador
 ```
 
-#### Cenário 1.3: Login bem-sucedido como Administrador ✅ 
+#### Cenário 1.4: Login bem-sucedido como Administrador ✅ 
 
 ```gherkin
 Dado que estou na página de login do sistema
@@ -60,7 +77,7 @@ E clico no botão "Entrar"
 Então devo ser redirecionado para o dashboard do Administrador
 ```
 
-#### Cenário 1.4: Login com credenciais inválidas ✅ 
+#### Cenário 1.5: Login com credenciais inválidas ✅ 
 
 ```gherkin
 Dado que estou na página de login do sistema
@@ -71,7 +88,7 @@ E devo permanecer na página de login
 E não devo ter acesso ao sistema
 ```
 
-#### Cenário 1.5: Recuperação de senha ✅ 
+#### Cenário 1.6: Recuperação de senha ✅ 
 
 ```gherkin
 Dado que estou na página de login do sistema
@@ -84,143 +101,56 @@ E devo ver uma mensagem "E-mail de recuperação enviado com sucesso"
 
 ---
 
-## 2. Cadastro e Proposta de TCC
+## 2. Gestão da proposta de TCC - orientador
 
-### Funcionalidade: Submissão de Proposta de TCC
+### Funcionalidade: Gestão da Proposta de TCC
 
-**Como** um aluno  
-**Eu quero** cadastrar minha proposta de TCC  
+**Como** um orientador  
+**Eu quero** gerenciar a proposta de TCC  
 **Para** iniciar o processo de desenvolvimento do trabalho
 
-#### Cenário 2.1: Cadastro de nova proposta de TCC
+#### Cenário 2.1: Cadastro de nova proposta de TCC ✅ 
 
 ```gherkin
-Dado que estou autenticado como aluno
-E estou na página "Minhas Propostas"
+Dado que estou autenticado como orientador/banca
+E estou na página Inicial
 E não possuo nenhuma proposta cadastrada
-Quando clico no botão "Nova Proposta"
+Quando clico no botão "Cadastrar Nova Proposta"
+E preencho o e-mail do aluno
+E seleciono o curso do aluno
+E seleciono o Orientador responsávelo
 E preencho o título "Sistema Web para Gestão de Biblioteca"
 E preencho o resumo da proposta
-E seleciono a área de conhecimento "Engenharia de Software"
-E adiciono palavras-chave "sistema web, biblioteca, gestão"
-E seleciono o tipo de TCC "Desenvolvimento de Software"
-E clico em "Salvar Proposta"
+E clico em "Submeter Proposta"
 Então devo ver uma mensagem "Proposta criada com sucesso"
-E a proposta deve aparecer com status "Rascunho"
+E a proposta deve aparecer como TCCs em Andamento
 ```
 
-#### Cenário 2.2: Edição de proposta em rascunho
+#### Cenário 2.2: Edição de proposta
 
 ```gherkin
-Dado que estou autenticado como aluno
-E possuo uma proposta com status "Rascunho"
-Quando acesso a proposta
-E clico em "Editar"
-E altero o título para "Sistema Web para Gestão de Biblioteca Escolar"
-E atualizo o resumo
-E clico em "Salvar"
-Então as alterações devem ser salvas
-E devo ver uma mensagem "Proposta atualizada com sucesso"
+
 ```
 
-#### Cenário 2.3: Submissão de proposta para análise
+#### Cenário 2.3: Assinatura dos ANEXOS I, II e VI ❌
 
 ```gherkin
-Dado que estou autenticado como aluno
-E possuo uma proposta completa com status "Rascunho"
-Quando acesso a proposta
-E verifico que todos os campos obrigatórios estão preenchidos
-E faço upload do documento de proposta em PDF
-E clico em "Enviar para Análise"
-Então o status da proposta deve mudar para "Aguardando Análise"
-E devo ver uma mensagem "Proposta enviada para análise"
-E não devo mais poder editar a proposta
+Dado que estou autenticado como orientador/banca
+E estou na página Inicial
+E possuo uma proposta cadastrada
+Quando clico no botão "Assinaturas Pendentes"
+E seleciono o aluno
+Tenho acesso aos documentos ANEXO I, ANEXO II e ANEXO IV para assinatura
+Ao clicar em um dos anexos
+Consigo assinar.
 ```
 
 #### Cenário 2.4: Tentativa de submissão sem documento anexo
 
 ```gherkin
-Dado que estou autenticado como aluno
-E possuo uma proposta em rascunho
-Quando preencho todos os campos
-Mas não faço upload do documento de proposta
-E clico em "Enviar para Análise"
-Então devo ver uma mensagem de erro "É obrigatório anexar o documento da proposta em PDF"
-E a proposta deve permanecer com status "Rascunho"
+
 ```
 
----
-
-## 3. Solicitação e Definição de Orientador
-
-### Funcionalidade: Gestão de Orientação
-
-**Como** um aluno  
-**Eu quero** solicitar um orientador para meu TCC  
-**Para** ter acompanhamento durante o desenvolvimento
-
-#### Cenário 3.1: Solicitação de orientador
-
-```gherkin
-Dado que estou autenticado como aluno
-E tenho uma proposta com status "Aprovada"
-E estou na página de detalhes da proposta
-Quando clico em "Solicitar Orientador"
-E visualizo a lista de orientadores disponíveis
-E seleciono o orientador "Prof. Dr. João Silva"
-E adiciono uma mensagem de solicitação
-E clico em "Enviar Solicitação"
-Então a solicitação deve ser enviada ao orientador
-E devo ver uma mensagem "Solicitação enviada com sucesso"
-E o status deve mudar para "Aguardando Aceite do Orientador"
-```
-
-#### Cenário 3.2: Aceite de orientação pelo professor
-
-```gherkin
-Dado que estou autenticado como orientador
-E recebi uma solicitação de orientação
-E estou na página "Solicitações Pendentes"
-Quando clico na solicitação para visualizar detalhes
-E leio a proposta do aluno
-E a proposta está alinhada com minha área de atuação
-E clico em "Aceitar Orientação"
-E adiciono uma mensagem de boas-vindas
-E clico em "Confirmar"
-Então devo ser definido como orientador do TCC
-E o aluno deve receber uma notificação de aceite
-E o TCC deve aparecer na minha lista "Orientações Ativas"
-```
-
-#### Cenário 3.3: Recusa de orientação pelo professor
-
-```gherkin
-Dado que estou autenticado como orientador
-E recebi uma solicitação de orientação
-Quando visualizo os detalhes da solicitação
-E não tenho disponibilidade para orientar
-E clico em "Recusar"
-E informo o motivo "Número máximo de orientandos atingido"
-E clico em "Confirmar"
-Então a solicitação deve ser recusada
-E o aluno deve receber uma notificação com o motivo
-E o aluno deve poder solicitar outro orientador
-```
-
-#### Cenário 3.4: Solicitação de coorientador
-
-```gherkin
-Dado que estou autenticado como aluno
-E já possuo um orientador definido
-Quando clico em "Solicitar Coorientador"
-E seleciono um professor
-E justifico a necessidade de coorientação
-E clico em "Enviar Solicitação"
-Então a solicitação deve ser enviada ao professor e ao orientador
-E ambos devem aprovar para que o coorientador seja definido
-```
-
----
 
 ## 4. Gestão de Bancas
 
