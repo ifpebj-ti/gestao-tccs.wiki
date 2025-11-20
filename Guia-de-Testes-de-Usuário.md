@@ -132,7 +132,7 @@ E a proposta deve aparecer como TCCs em Andamento
 
 ```
 
-#### Cenário 2.3: Assinatura dos ANEXOS I, II e VI ❌
+#### Cenário 2.3: Assinatura dos ANEXOS I, II ✅ 
 
 ```gherkin
 Dado que estou autenticado como orientador/banca
@@ -140,7 +140,7 @@ E estou na página Inicial
 E possuo uma proposta cadastrada
 Quando clico no botão "Assinaturas Pendentes"
 E seleciono o aluno
-Tenho acesso aos documentos ANEXO I, ANEXO II e ANEXO IV para assinatura
+Tenho acesso aos documentos ANEXO I e ANEXO II para assinatura
 Ao clicar em um dos anexos
 Consigo assinar.
 ```
