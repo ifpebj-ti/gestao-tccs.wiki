@@ -604,12 +604,39 @@ Após isso, pode rodar o comando do docker compose listado acima.
 
 ## ⚙️ Configuração do minio
 
-Com os containers rodando, precisamos configurar o minio.
-Acesse http://localhost:9001
-Informe suas credênciais (MINIO_ROOT_USER e MINIO_ROOT_PASSWORD)
-Após acessar, crie um bucket (É importante que tenha o mesmo nome/valor que MINIO_SETTINGS__BUCKET_NAME)
-Feito isso, faça o upload do seguinte diretório (Extraia antes de mandar)
-[templates.zip](https://github.com/user-attachments/files/21271022/templates.zip)
+### 1. Setup Inicial
+
+Com os containers em execução, é necessário realizar a configuração inicial do bucket e dos templates:
+
+1. Acesse o painel do MinIO em: `http://localhost:9001`.
+2. Faça login utilizando as credenciais definidas no seu `.env` (`MINIO_ROOT_USER` e `MINIO_ROOT_PASSWORD`).
+3. Crie um novo **Bucket**.
+    
+    > ⚠️ Importante: O nome do bucket deve ser exatamente o mesmo definido na variável de ambiente MINIO_SETTINGS__BUCKET_NAME.
+    > 
+4. Faça o download e extraia o arquivo de templates: [templates.zip](https://github.com/user-attachments/files/23655914/templates.zip).
+5. Realize o upload da pasta extraída para a raiz do bucket criado.
+
+---
+
+### 2. Organização Automática de Arquivos
+
+O sistema gerencia a criação de diretórios e arquivos dentro do MinIO conforme o uso. Entenda a estrutura abaixo:
+
+### 📂 Diretório `signatures` (Documentos Assinados)
+
+Após o envio de um documento assinado, o sistema cria automaticamente o diretório `signatures`. A estrutura interna varia dependendo do tipo de assinatura requerida:
+
+- **Assinatura Individual (Orientando ou Orientador):**`signatures/{ano}/{nome_tcc}/{nome_usuario}/{hash_nome_documento}`
+- **Assinatura em Grupo (Todos os orientandos):**`signatures/{ano}/{nome_tcc}/Documento_Compartilhado/{hash_nome_documento}`
+
+### 📂 Diretório `filled` (Documentos Preenchidos)
+
+Este diretório é utilizado para armazenar versões temporárias de documentos gerados pelo sistema.
+
+- **Geração Automática:** Na primeira vez que um documento é buscado ou está prestes a ser assinado, o sistema preenche o template automaticamente e salva uma cópia neste diretório.
+- **Redundância:** Toda vez que a busca de um documento é realizada pela primeira vez (em uma nova sessão ou contexto), um novo arquivo preenchido é gerado.
+- **Rotina de Limpeza (Cleanup):** Para evitar o acúmulo de arquivos desnecessários (lixo digital), existe uma **rotina diária** (Job) que verifica este diretório e exclui documentos antigos que não estão mais em uso.
 
 Pronto, minio configurado.
 
