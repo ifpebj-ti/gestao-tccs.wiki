@@ -648,8 +648,9 @@ Pronto, minio configurado.
 ## 🔔 Usuário de teste
 
 Ao rodar o backend e o banco pela primeira vez, as seeds e as migrations vão executar. Nisso, configuramos um usuário que podemos usar para (e apenas para) Logar e cadastrar os outros usuários que poderam acessar a plataforma (Admins, Supervisores, Coordenadores, Docentes).
-E-mail: dev-test@gmail.com
+E-mail: dev-test@ifpe.edu.br
 Senha: Senha@123
+Obs: Caso acesse o banco, perceberá que a senha é um hash. Não se assuste, é isso mesmo. Usamos o bcrypt mas a senha continua sendo a mesma.
 
 ## 🔔 Links dashboards do grafana
 [Metrics](https://grafana.com/grafana/dashboards/20568-opentelemetry-dotnet-webapi)
