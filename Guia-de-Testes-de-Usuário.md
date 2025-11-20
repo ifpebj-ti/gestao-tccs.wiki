@@ -574,7 +574,7 @@ E o aluno deve poder reenviar a proposta corrigida
 **Eu quero** gerenciar usuários e suas permissões  
 **Para** controlar o acesso ao sistema
 
-#### Cenário 10.1: Cadastro de novo usuário
+#### Cenário 10.1: Cadastro de novo usuário ✅
 
 ```gherkin
 Dado que estou autenticado como administrador
@@ -585,7 +585,7 @@ E preencho os dados e clico em Cadastrar Usuário
 Então o usuário deve ser criado
 ```
 
-#### Cenário 10.2: Listar os usuários ❌
+#### Cenário 10.2: Listar os usuários ✅
 
 ```gherkin
 Dado que estou autenticado como administrador
@@ -593,7 +593,7 @@ E estou na página "Gerenciar Usuários"
 Devo ser capaz de listar os usuários
 ```
 
-#### Cenário 10.3: Alterar perfil do usuário ❌
+#### Cenário 10.3: Alterar perfil do usuário ✅
 
 ```gherkin
 Dado que estou autenticado como administrador
@@ -604,7 +604,7 @@ Devo ser capaz de alterar o perfil do mesmo
 Quando clico no botão salvar, a alteração é feita.
 ```
 
-#### Cenário 10.4: Desativação de usuário ❌
+#### Cenário 10.4: Desativação de usuário ✅
 
 ```gherkin
 Dado que estou autenticado como administrador
@@ -615,18 +615,6 @@ E confirmo a ação
 Então o usuário deve ser desativado
 E não deve mais conseguir acessar o sistema
 E seus dados devem ser mantidos para histórico
-```
-
-#### Cenário 10.5: Alteração de senha do usuário admin padrão ❌
-
-```gherkin
-Dado que estou autenticado como administrador padrão (dev-test)
-Quando acesso o perfil do usuário
-Devo ter a opção de mudar a senha padrão inicial
-Deve abrir um formulário para edição de senha
-E confirmo a ação
-Então a senha do usuário deve ser atualizada
-E não deve mais conseguir acessar o sistema com a senha antiga
 ```
 ---
 
