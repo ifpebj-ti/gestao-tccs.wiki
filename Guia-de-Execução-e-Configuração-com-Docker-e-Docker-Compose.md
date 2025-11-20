@@ -148,6 +148,7 @@ Antes de rodar o Docker Compose, defina as seguintes variáveis de ambiente:
 | `PORT_MACHINE_LOKI`  | Porta do loki                                                                         |
 | `CORS_SETTINGS__URL_FRONT`  | Url para o cors                                                                |
 | `MINIO_BROWSER_REDIRECT_URL`  | Url que indica qual o servidor do minio o ws vai ser redirecionado           |
+| `MINIO_SERVER_URL`  | Url que indica qual o servidor do minio a api dele usa                                 |
 | `PORT_MACHINE_GRAFANA`  | Porta da interface web do grafana                                                  |
 | `PORT_FRONTEND_TEMPO`  | Porta do frontend para o grafana conectar                                           |
 | `PORT_SEND_TRACES_TEMPO`  | Porta para enviar os traces                                                      |
@@ -249,6 +250,7 @@ services:
       - MINIO_ROOT_USER=${MINIO_USER}
       - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
       - MINIO_BROWSER_REDIRECT_URL=${MINIO_REDIRECT}
+      - MINIO_SERVER_URL=${MINIO_DOMAIN}
     command: server /data --console-address ":9001"
     restart: unless-stopped
     networks:
@@ -359,6 +361,7 @@ services:
       - MINIO_ROOT_USER=${MINIO_USER}
       - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
       - MINIO_BROWSER_REDIRECT_URL=${MINIO_REDIRECT}
+      - MINIO_SERVER_URL=${MINIO_DOMAIN}
     command: server /data --console-address ":9001"
     restart: unless-stopped
     networks:
