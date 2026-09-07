@@ -47,5 +47,5 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Manual do Usuário](https://github.com/ifpebj-ti/gestao-tccs/wiki/Manual-do-Usuário)
 - [Guia de Testes do Usuário](https://github.com/ifpebj-ti/gestao-tccs/wiki/Guia-de-Testes-de-Usu%C3%A1rio)
 - [Documentação Técnica - Backend](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documentação-Técnica---Backend)
-- [Documentação Técnica - Frontend]
+- [Documentação Técnica - Frontend](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documenta%C3%A7%C3%A3o-T%C3%A9cnica-%E2%80%90-Frontend.)
 - [Mapeamento do Sistema](https://github.com/ifpebj-ti/gestao-tccs/wiki/Mapeamento-do-Sistema)
