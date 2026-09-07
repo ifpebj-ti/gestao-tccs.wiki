@@ -46,3 +46,5 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Guia DevSecOps](https://github.com/ifpebj-ti/gestao-tccs/wiki/Guia-DevSecOps)
 - [Manual do Usuário](https://github.com/ifpebj-ti/gestao-tccs/wiki/Manual-do-Usuário)
 - [Guia de Testes do Usuário](https://github.com/ifpebj-ti/gestao-tccs/wiki/Guia-de-Testes-de-Usu%C3%A1rio)
+- [Documentação Técnica - Backend](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documentação-Técnica---Backend)
+- [Documentação Técnica - Frontend](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documentação-Técnica---Frontend)
