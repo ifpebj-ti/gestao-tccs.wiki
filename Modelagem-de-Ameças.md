@@ -9,7 +9,7 @@ Nota de Versão: Atualização 2.0 (Setembro/2026) — Revisão arquitetural, ap
 | :--- | :--- |
 | **Projeto** | Sistema de Gestão de TCCs |
 | **Instituição** | Instituto Federal de Educação, Ciência e Tecnologia de Pernambuco (IFPE) |
-| **Versão do Documento** | 1.0 |
+| **Versão do Documento** | 2.0 |
 | **Data de Criação** | Setembro de 2026 |
 | **Metodologia Aplicada** | STRIDE (Microsoft) + DREAD + OWASP Top 10 (2021) + Diretrizes LGPD |
 | **Classificação da Informação** | Interno / Acadêmico |
@@ -92,6 +92,10 @@ Para assegurar uma abordagem abrangente e em conformidade com as melhores práti
 - **TB-05 (Rede de Observabilidade):** Tráfego de telemetria coletado por Prometheus, Loki e Grafana.
 
 ### 4.2 Diagrama de Fluxo de Dados (DFD) - Nível 1
+
+>  **Artefatos OWASP Threat Dragon:**
+> - Arquivo do modelo Threat Dragon v2: [`docs/threat-dragon-gestao-tccs.json`](threat-dragon-gestao-tccs.json)
+> - Diagrama visual exportado em SVG: [`docs/threat-dragon-diagram.svg`](threat-dragon-diagram.svg)
 
 ```mermaid
 flowchart TB
@@ -436,5 +440,3 @@ gantt
 1. **Taxa de Resolução de Vulnerabilidades Críticas:** 100% das falhas DREAD $\ge 8.0$ mitigadas antes do lançamento em produção.
 2. **Cobertura de Testes de Segurança:** Inclusão de testes unitários e de integração validando negação de acesso não autorizado (`401 Unauthorized` e `403 Forbidden`) para cada rota da API.
 3. **Scan Contínuo:** Verificação automatizada de vulnerabilidades em dependências (Dependabot / NuGet Audit) em cada Pull Request na branch `develop`.
-
----
