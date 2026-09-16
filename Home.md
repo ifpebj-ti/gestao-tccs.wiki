@@ -49,3 +49,4 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Documentação Técnica - Backend](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documentação-Técnica---Backend)
 - [Documentação Técnica - Frontend](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documenta%C3%A7%C3%A3o-T%C3%A9cnica-%E2%80%90-Frontend.)
 - [Mapeamento do Sistema](https://github.com/ifpebj-ti/gestao-tccs/wiki/Mapeamento-do-Sistema)
+- [Modelagem de Ameaças](https://github.com/ifpebj-ti/gestao-tccs/wiki/Modelagem-de-Ame%C3%A7as)
