@@ -1,3 +1,5 @@
+Nota de Versão: Atualização 2.0 (Setembro/2026) — Revisão arquitetural, aplicação da matriz quantitativa DREAD, conformidade LGPD/OWASP e análise de código da API .NET 8.
+
 # Documento de Modelagem de Ameaças (Threat Modeling)
 ## Sistema de Gestão de Trabalhos de Conclusão de Curso (Gestão-TCCs)
 
