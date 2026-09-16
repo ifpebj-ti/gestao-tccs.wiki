@@ -1,4 +1,4 @@
-# 🎓 Bem-vindo à Wiki do Projeto de Gestão de TCC!
+#  Bem-vindo à Wiki do Projeto de Gestão de TCC!
 
 Este espaço foi criado para fornecer uma visão detalhada sobre o **Projeto de Gestão de TCC**, uma plataforma desenvolvida para otimizar a gestão de Trabalhos de Conclusão de Curso (TCC) no IF.
 
@@ -8,7 +8,7 @@ Este espaço foi criado para fornecer uma visão detalhada sobre o **Projeto de 
 
 **Vídeo da Apresentação do Projeto:** [GradusFlow - Vídeo Apresentação](https://drive.google.com/file/d/1ZuzB15uuAfqVfo1uQV0n-rBZBygeeWex/view?usp=sharing)
 
-## 🔎 Visão Geral do Projeto
+## Visão Geral do Projeto
 O **Projeto de Gestão de TCC** tem como objetivo tornar a supervisão e o acompanhamento dos TCCs mais eficientes, minimizando problemas enfrentados pelos orientadores e garantindo maior organização no fluxo de trabalho. A plataforma permitirá a digitalização e assinatura eletrônica de documentos, reduzindo burocracias e agilizando processos.
 
 ### 🎯 Funcionalidades Principais:
@@ -29,7 +29,7 @@ O **Projeto de Gestão de TCC** tem como objetivo tornar a supervisão e o acomp
 | **Mariana Cavalcanti** | PO (Product Owner), UI/UX e Dev Frontend | Coordenação do projeto, definição de requisitos, gestão da equipe, desenvolvimento frontend e comunicação com stakeholders. |
 
 
-## 📚 Documentação
+## Documentação
 Aqui você encontrará informações detalhadas sobre a estrutura do projeto, guias de uso e outras documentações relevantes:
 
 - [Termo de Abertura do Projeto (TAP)](https://github.com/ifpebj-ti/gestao-tccs/wiki/Termo-de-Abertura-do-Projeto-(TAP))
