@@ -1,121 +1,134 @@
-# Modelagem de Ameaças — GradusFlow
+# Modelagem de Ameaças
+
+## 1. Objetivo
+
+Esta modelagem identifica os ativos, os fluxos de dados, as fronteiras de confiança e as ameaças relevantes para o GradusFlow, relacionando os possíveis impactos às medidas de proteção existentes e necessárias.
+
+O documento orienta decisões de desenvolvimento, revisão de segurança, testes e operação. Seu objetivo é apoiar a redução dos riscos à confidencialidade, integridade, disponibilidade e rastreabilidade das informações.
+
+A análise utiliza um Diagrama de Fluxo de Dados (DFD), as categorias STRIDE e uma priorização qualitativa dos cenários.
 
 | Informação | Referência |
 | --- | --- |
+| Sistema | GradusFlow — Sistema de Gestão de TCCs |
 | Revisão | 3.0 |
-| Data | 15/11/2026 |
-| Base analisada | Release 2.14.0 |
-| Commit de referência | `e18544f81c815925d9c42027806eed73b80cfbce` |
-| Métodos | Diagrama de fluxo de dados, STRIDE e priorização DREAD |
+| Última revisão | 15/11/2026 |
+| Versão de referência | 2.14.0 |
 
-## 1. Objetivo e escopo
+## 2. Escopo e premissas
 
-Esta modelagem identifica os ativos do GradusFlow, as ameaças associadas aos seus fluxos, os possíveis impactos e as medidas de mitigação existentes ou necessárias.
+O GradusFlow apoia o gerenciamento de propostas, orientações, bancas, avaliações, documentos e assinaturas relacionados aos Trabalhos de Conclusão de Curso.
 
-O escopo inclui:
+Esta modelagem contempla:
 
-- Navegador e frontend.
-- API e regras de autorização.
-- Banco de dados.
-- Armazenamento de documentos.
-- Recuperação de acesso e gerenciamento de sessões.
-- Processamento e recebimento de PDFs assinados.
-- Notificações, tarefas em segundo plano e observabilidade.
-- Dependências, imagens e pipeline de publicação.
+- Acesso pelo navegador e interação com o frontend.
+- Autenticação, recuperação de acesso e gerenciamento de sessões.
+- Autorização das operações e acesso aos recursos.
+- Persistência de dados acadêmicos e cadastrais.
+- Upload, download, armazenamento e processamento de documentos.
+- Recebimento de PDFs assinados.
+- Notificações e tarefas em segundo plano.
+- Logs, métricas e interfaces administrativas.
+- Dependências, construção e publicação de imagens.
 
-O documento consolida a análise de ameaças do projeto em uma única página. As descrições de controles foram relacionadas à implementação de referência, distinguindo proteção implementada, proteção parcial e pendências.
+### 2.1 Premissas de segurança
 
-Uma ameaça representa um cenário de risco. Sua inclusão nesta página não significa que tenha ocorrido um incidente ou que a exploração tenha sido demonstrada.
+- O navegador é um ambiente não confiável.
+- Identificadores, arquivos e informações de perfil enviados pelo cliente devem ser validados pelo servidor.
+- Ocultar uma funcionalidade na interface não constitui controle de autorização.
+- A autenticação não concede acesso automático a todos os recursos.
+- As permissões devem considerar papel, vínculo acadêmico, curso, campus, participação no TCC e estado do processo.
+- Credenciais devem ser específicas de cada ambiente e mantidas fora do código versionado.
+- Serviços internos devem possuir exposição e permissões limitadas às necessidades da aplicação.
+- Testes de segurança devem ocorrer em ambientes autorizados, com dados fictícios ou devidamente protegidos.
 
-### 1.1 Premissas e limitações
+### 2.2 Limitações da análise
 
-- Entradas, arquivos, identificadores e informações de perfil enviados pelo cliente não são confiáveis.
-- A API deve validar identidade, permissão e vínculo com o recurso solicitado.
-- Restrições visuais do frontend não substituem autorização no servidor.
-- Testes de segurança devem utilizar dados fictícios e ambientes autorizados.
-- Resultados positivos de CI e ausência de alertas conhecidos não comprovam ausência de vulnerabilidades.
-- A implantação na OCI ainda está pendente. Controles de rede, TLS, IAM, backup e operação nessa infraestrutura precisam ser verificados após sua configuração.
-- Esta modelagem não constitui teste de invasão completo, certificação de segurança ou parecer jurídico.
+Uma ameaça representa um cenário de risco, não necessariamente uma vulnerabilidade explorada.
 
-## 2. Arquitetura considerada
+A existência de testes, scanners ou controles não comprova proteção integral. Da mesma forma, a ausência de alertas conhecidos não demonstra inexistência de falhas.
 
-| Componente | Implementação e responsabilidade |
+Os controles de infraestrutura devem ser verificados no ambiente efetivamente implantado. A análise da aplicação não comprova, isoladamente, configuração segura de rede, certificados, permissões de nuvem ou recuperação de desastres.
+
+## 3. Visão geral da arquitetura
+
+| Componente | Responsabilidade |
 | --- | --- |
-| Frontend | Next.js 15.5.28, React e TypeScript. Apresenta os fluxos e consome a API. |
-| Backend | ASP.NET Core/.NET 10. Executa autenticação, autorização e regras dos processos acadêmicos. |
-| Banco de dados | PostgreSQL 15 na configuração de desenvolvimento e nos testes de integração. |
-| Armazenamento | Garage com API compatível com S3, acessado pelo backend por meio do AWSSDK.S3. |
-| Assinaturas | O usuário baixa o documento, realiza a assinatura no portal externo Gov.br e envia o PDF assinado ao sistema. |
-| Agenda | Geração de arquivos ICS e links para serviços de calendário. |
+| Frontend | Interface em Next.js, React e TypeScript para interação com os processos acadêmicos e consumo da API. |
+| API | Backend ASP.NET Core/.NET responsável pela autenticação, autorização e execução das regras de negócio. |
+| Banco de dados | PostgreSQL para persistência de cadastros, vínculos acadêmicos, avaliações e estados dos processos. |
+| Armazenamento de objetos | Garage, com API compatível com S3, para armazenamento dos documentos gerenciados pela aplicação. |
+| Processamento de documentos | Geração, conversão e leitura de PDFs utilizados nos fluxos acadêmicos. |
+| Assinatura externa | O usuário utiliza o portal Gov.br e retorna ao sistema com o PDF assinado. |
+| Agenda | Disponibilização de arquivos ICS e links para serviços de calendário. |
 | Notificações | Envio de mensagens por SMTP. |
-| Tarefas | Hangfire para processamento em segundo plano. |
-| Observabilidade | Configurações de métricas, logs e traces com Prometheus, Grafana, Loki e Tempo. |
-| CI/CD | GitHub Actions para validação, análise de segurança, construção de imagens e publicação no GHCR. |
+| Tarefas em segundo plano | Processamento de atividades por meio do Hangfire. |
+| Observabilidade | Coleta de logs, métricas e traces para acompanhamento da aplicação. |
+| Desenvolvimento e publicação | Repositório GitHub, GitHub Actions e imagens disponibilizadas no GHCR. |
 
-MinIO é uma referência histórica da arquitetura. O serviço de objetos considerado nesta revisão é o Garage.
+A assinatura realizada fora da aplicação deve ser tratada como uma interação com um serviço externo. O recebimento de um arquivo enviado pelo usuário não comprova, por si só, a autenticidade de seu conteúdo ou de suas assinaturas.
 
-O fluxo de assinatura não pressupõe integração direta do backend com uma API SouGov. Da mesma forma, a geração de ICS e links de agenda não representa armazenamento no Google Drive.
+Os perfis funcionais incluem discente, docente/orientador, banca, coordenação, supervisão, biblioteca e administração, além dos participantes externos previstos pelos fluxos.
 
-Os perfis considerados incluem discente, docente/orientador, banca, coordenação, supervisão, biblioteca e administração, além dos participantes externos previstos nos fluxos. A autorização deve considerar também o vínculo com o TCC, curso, campus e estado do processo.
+## 4. Ativos e requisitos de proteção
 
-## 3. Ativos e impactos
-
-| ID | Ativo | Requisitos de proteção | Possível impacto |
+| ID | Ativo | Requisitos principais | Impacto de comprometimento |
 | --- | --- | --- | --- |
-| AST-01 | Cadastros, contatos e vínculos acadêmicos | Confidencialidade, integridade e minimização | Exposição de dados pessoais e acesso fora do escopo autorizado. |
-| AST-02 | Propostas, monografias e anexos | Integridade, disponibilidade e controle de acesso | Divulgação antecipada, substituição ou perda de produção acadêmica. |
-| AST-03 | Avaliações, atas, decisões e estados do TCC | Autorização e rastreabilidade | Alteração indevida de resultados ou interrupção de processos. |
-| AST-04 | PDFs assinados e identificação dos signatários | Integridade e validação de identidade | Aceitação de documento ou assinatura inadequados. |
-| AST-05 | Senhas, tokens, códigos, cookies e credenciais | Sigilo, expiração e rotação | Apropriação de contas ou acesso a serviços internos. |
-| AST-06 | Logs, traces e evidências | Integridade, acesso restrito e retenção | Exposição de informações ou dificuldade de investigar ações. |
-| AST-07 | Código, dependências, imagens e automação | Origem verificável e revisão | Publicação de componente adulterado ou vulnerável. |
-| AST-08 | Banco, armazenamento e recursos computacionais | Disponibilidade e recuperação | Indisponibilidade, perda de arquivos ou consumo abusivo de recursos. |
+| AST-01 | Dados cadastrais, contatos e vínculos acadêmicos | Confidencialidade, integridade e minimização | Exposição de dados pessoais, fraude ou acesso fora do escopo autorizado. |
+| AST-02 | Propostas, monografias e anexos | Controle de acesso, integridade e disponibilidade | Divulgação indevida, substituição ou perda de produção acadêmica. |
+| AST-03 | Avaliações, atas, decisões e estados dos processos | Autorização, integridade e rastreabilidade | Alteração indevida de resultados e comprometimento do processo acadêmico. |
+| AST-04 | Documentos assinados e identificação dos signatários | Integridade, autenticidade e evidências de validação | Associação incorreta de autoria ou aceitação de documento inadequado. |
+| AST-05 | Senhas, tokens, códigos, cookies e credenciais de serviços | Sigilo, expiração e rotação | Apropriação de contas, falsificação de sessões ou acesso a serviços internos. |
+| AST-06 | Logs, traces e registros de ações | Integridade, acesso restrito e retenção adequada | Exposição de informações ou dificuldade de investigar incidentes. |
+| AST-07 | Código, dependências, imagens e automação | Origem verificável, integridade e revisão | Distribuição de componentes adulterados ou vulneráveis. |
+| AST-08 | Banco, armazenamento e recursos computacionais | Disponibilidade, capacidade e recuperação | Indisponibilidade e perda de informações. |
+| AST-09 | Configurações e interfaces administrativas | Mínimo privilégio e acesso restrito | Alteração de controles ou comprometimento da operação. |
 
-Dados pessoais devem ser classificados conforme seu conteúdo e finalidade. Não se presume que todo dado pessoal seja automaticamente um dado pessoal sensível.
+A classificação dos dados deve considerar seu conteúdo, finalidade e contexto. Nem todo dado pessoal é automaticamente classificado como dado pessoal sensível.
 
-## 4. Fluxos de dados e fronteiras de confiança
+## 5. Fluxos de dados
 
 ```mermaid
 flowchart TB
-    subgraph TB01["TB-01 — Cliente e rede não confiável"]
+    subgraph TB01["TB-01 — Cliente"]
         U["Usuários e participantes externos"]
-        FE["Frontend Next.js"]
+        FE["Frontend"]
         U -->|"F1: navegação e formulários"| FE
     end
 
     subgraph TB02["TB-02 — Aplicação"]
-        API["API ASP.NET Core"]
+        API["API: autenticação, autorização e regras"]
         PDF["Processamento de PDFs"]
-        JOB["Jobs Hangfire"]
-        API -->|"F5: documentos"| PDF
-        API -->|"F6: tarefas"| JOB
+        JOB["Tarefas em segundo plano"]
+        API -->|"F5: geração e leitura de documentos"| PDF
+        API -->|"F6: agendamento de tarefas"| JOB
     end
 
-    subgraph TB03["TB-03 — Serviços de dados"]
+    subgraph TB03["TB-03 — Persistência"]
         DB[("PostgreSQL")]
         S3[("Garage / S3")]
     end
 
     subgraph TB04["TB-04 — Serviços externos"]
         GOV["Portal de assinatura Gov.br"]
-        MAIL["SMTP"]
-        CAL["Calendário / ICS"]
+        MAIL["Servidor SMTP"]
+        CAL["Calendário externo / ICS"]
     end
 
-    subgraph TB05["TB-05 — Observabilidade"]
-        OBS["Métricas, logs, traces e painéis"]
+    subgraph TB05["TB-05 — Administração e observabilidade"]
+        OBS["Logs, métricas, traces e painéis"]
     end
 
     subgraph TB06["TB-06 — Desenvolvimento e publicação"]
-        GH["GitHub: código, PRs e Actions"]
-        REG["GHCR: imagens"]
-        GH -->|"F10: publicação após validação"| REG
+        GH["Repositório, revisão e automação"]
+        REG["Registro de imagens"]
+        GH -->|"F10: construção e publicação"| REG
     end
 
     FE -->|"F2: requisições, sessão e arquivos"| API
-    API -->|"F3: dados e vínculos"| DB
-    API -->|"F4: documentos e URLs temporárias"| S3
-    JOB -->|"F6: persistência"| DB
+    API -->|"F3: consultas e alterações"| DB
+    API -->|"F4: armazenamento e recuperação de objetos"| S3
+    JOB -->|"F6: persistência de tarefas"| DB
 
     U -->|"F7: assinatura externa"| GOV
     GOV -->|"F7: documento devolvido ao usuário"| U
@@ -125,178 +138,203 @@ flowchart TB
     JOB -->|"F9: notificações"| MAIL
 
     API -.->|"F11: telemetria"| OBS
-    REG -.->|"F12: implantação posterior"| API
+    REG -.->|"F12: distribuição para execução"| API
 ```
 
-As fronteiras são lógicas. O diagrama não comprova isolamento físico, criptografia ou implantação na OCI.
+O diagrama representa relações lógicas. Não demonstra, por si só, isolamento de rede, criptografia ou configuração segura da infraestrutura.
 
-| Fronteira | Requisito de segurança |
+### 5.1 Descrição dos fluxos
+
+| Fluxo | Dados ou operação | Proteção necessária |
+| --- | --- | --- |
+| F1 | Formulários, navegação e apresentação de conteúdo | Validação de entrada e renderização segura. |
+| F2 | Requisições à API, sessão e arquivos | Transporte protegido, autenticação e autorização no servidor. |
+| F3 | Dados cadastrais e acadêmicos | Consultas seguras, mínimo privilégio e integridade dos vínculos. |
+| F4 | Documentos e referências de objetos | Autorização por objeto e restrição de acesso ao armazenamento. |
+| F5 | Conteúdo processado como PDF | Limites de tamanho, isolamento e validação de arquivos. |
+| F6 | Tarefas e estados de execução | Controle de acesso, integridade e tratamento de falhas. |
+| F7 | Documento enviado ao serviço externo e devolvido pelo usuário | Validação de integridade e assinatura no recebimento. |
+| F8 | Informações de agenda | Minimização dos dados compartilhados. |
+| F9 | Códigos e notificações | Expiração, proteção de credenciais e prevenção de abuso. |
+| F10 | Código, dependências e imagens | Revisão, análise de segurança e integridade da publicação. |
+| F11 | Eventos e informações operacionais | Redução de dados pessoais e exclusão de credenciais dos registros. |
+| F12 | Imagens utilizadas na execução | Conferência de origem, versão e digest. |
+
+## 6. Fronteiras de confiança
+
+| Fronteira | Mudança de confiança | Requisitos |
+| --- | --- | --- |
+| Cliente → Aplicação | Dados controlados pelo usuário entram no servidor | Validar formato, identidade, permissão e vínculo com o recurso. |
+| Aplicação → Persistência | A aplicação utiliza credenciais de serviços | Restringir permissões, proteger credenciais e controlar objetos. |
+| Aplicação/cliente → Serviços externos | Dados deixam o domínio da aplicação ou retornam de terceiros | Minimizar compartilhamento e validar os retornos. |
+| Aplicação → Observabilidade | Informações de execução tornam-se registros persistidos | Controlar conteúdo, acesso, integridade e retenção. |
+| Desenvolvimento → Publicação | Alterações tornam-se componentes executáveis | Revisar mudanças, validar dependências e verificar os artefatos. |
+| Administração → Serviços internos | Operadores acessam configurações e recursos privilegiados | Aplicar autenticação, mínimo privilégio e rastreabilidade. |
+
+A autorização deve ser reavaliada quando uma operação atravessa uma fronteira. Uma identidade válida em um componente não deve ser automaticamente considerada autorizada em outro.
+
+## 7. Classificação STRIDE
+
+| Categoria | Descrição | Propriedade relacionada |
+| --- | --- | --- |
+| S — Spoofing | Falsificação de identidade de usuário ou serviço | Autenticidade |
+| T — Tampering | Alteração não autorizada de dados ou componentes | Integridade |
+| R — Repudiation | Contestação de uma ação sem evidência suficiente | Rastreabilidade |
+| I — Information Disclosure | Divulgação de informações a quem não deveria acessá-las | Confidencialidade |
+| D — Denial of Service | Interrupção ou degradação da disponibilidade | Disponibilidade |
+| E — Elevation of Privilege | Execução de ações além das permissões concedidas | Autorização |
+
+## 8. Registro de ameaças
+
+### 8.1 Falsificação de identidade
+
+| ID | Cenário | Ativos | Impacto | Controles e tratamento |
+| --- | --- | --- | --- | --- |
+| S-01 | Usuário envia identificador de outra pessoa em uma operação de assinatura | AST-03, AST-04 | Associação indevida de autoria | Comparar a identidade autenticada com o usuário informado e verificar sua participação no documento e no processo. A comparação existe no fluxo analisado; manter testes negativos por papel e vínculo. |
+| S-02 | PDF apresenta assinatura sem validação suficiente de integridade, confiança ou identidade | AST-04 | Aceitação de documento inadequado | A implementação verifica características do arquivo e presença de assinatura. É necessário definir e validar os requisitos criptográficos e institucionais aplicáveis. |
+| S-03 | Token forjado, chave comprometida ou sessão mantém permissões antigas | AST-05 | Apropriação de conta ou acesso indevido | Validar assinatura, algoritmo, expiração, emissor, destinatário e estado da conta. Rejeitar configurações inseguras, proteger chaves e manter rotação e revogação. |
+| S-04 | Código ou comprovante de recuperação é falsificado ou reutilizado | AST-05 | Troca indevida de senha | Utilizar expiração, consumo único e comprovante protegido. Verificar concorrência, repetição e configuração dos cookies no ambiente utilizado. |
+
+### 8.2 Adulteração
+
+| ID | Cenário | Ativos | Impacto | Controles e tratamento |
+| --- | --- | --- | --- | --- |
+| T-01 | Documento é substituído ou associado a um objeto incorreto | AST-02, AST-04 | Perda de integridade e associação indevida | Autorizar a operação por objeto, gerar identificadores no servidor e validar vínculos. Definir integridade, recuperação e substituição legítima dos arquivos. |
+| T-02 | Tráfego entre componentes é interceptado ou alterado | AST-01, AST-02, AST-05 | Exposição ou modificação de informações | Configurar transporte protegido conforme o ambiente e restringir a rede dos serviços. A configuração precisa ser verificada na implantação. |
+| T-03 | Conversão de documentos tenta acessar rede ou arquivos locais | AST-05, AST-08 | SSRF, leitura indevida e consumo de recursos | O conversor analisado utiliza recuperação offline de recursos e limites de entrada. Manter testes e revisar outros consumidores de URLs e arquivos. |
+
+### 8.3 Repúdio
+
+| ID | Cenário | Ativos | Impacto | Controles e tratamento |
+| --- | --- | --- | --- | --- |
+| R-01 | Usuário contesta autoria, conteúdo ou momento de uma assinatura | AST-03, AST-04, AST-06 | Dificuldade de comprovar e reconstruir o ato | Definir evidências necessárias de identidade, conteúdo, versão e instante. Registros operacionais não comprovam, isoladamente, trilha imutável ou validação jurídica. |
+| R-02 | Ações relevantes não possuem registros suficientes ou os registros podem ser alterados | AST-06 | Investigação incompleta | Definir eventos de auditoria, acesso, integridade e retenção. Evitar coleta excessiva de dados pessoais. |
+
+### 8.4 Divulgação de informações
+
+| ID | Cenário | Ativos | Impacto | Controles e tratamento |
+| --- | --- | --- | --- | --- |
+| I-01 | Consulta por e-mail permite identificar contas ou obter dados cadastrais | AST-01 | Enumeração e exposição de dados pessoais | A análise estática identifica uma consulta sem autenticação no método e com retorno de dados pessoais. Confirmar seu alcance e restringir a resposta conforme a finalidade, preservando os fluxos legítimos de acesso. |
+| I-02 | Usuário autenticado consulta cadastro de outra pessoa sem autorização por objeto | AST-01 | Exposição fora da necessidade de acesso | A autenticação existe, mas o caminho examinado exige revisão da autorização por solicitante e recurso. Definir autoacesso e exceções por papel ou vínculo. |
+| I-03 | Banco, armazenamento ou painéis administrativos ficam expostos | AST-05, AST-06, AST-08, AST-09 | Acesso privilegiado indevido | Restringir portas, redes e interfaces; exigir autenticação e mínimo privilégio. Verificar a exposição em cada ambiente. |
+| I-04 | Script malicioso acessa sessão ou dados no navegador | AST-01, AST-05 | Roubo de sessão e informações | Existem headers defensivos e CSP inicial. A sessão acessível a JavaScript mantém risco em caso de execução de script; avaliar CSP e estratégia de armazenamento da sessão. |
+| I-05 | Logs, erros ou notificações incluem informações além do necessário | AST-01, AST-05, AST-06 | Divulgação por canais secundários | Remover credenciais e conteúdo privado, reduzir identificadores e revisar mensagens e permissões de leitura. |
+
+### 8.5 Negação de serviço
+
+| ID | Cenário | Ativos | Impacto | Controles e tratamento |
+| --- | --- | --- | --- | --- |
+| D-01 | Tentativas repetidas de autenticação ou envio de códigos consomem recursos | AST-05, AST-08 | Força bruta, abuso de e-mail e degradação | Existe limitação pública por IP. Avaliar limites por conta, envio de mensagens, proxies confiáveis e coordenação entre instâncias. |
+| D-02 | Arquivo grande ou malformado sobrecarrega memória, CPU ou armazenamento | AST-02, AST-08 | Indisponibilidade | Existem validações em uploads, mas os fluxos possuem diferenças. Aplicar limites antes da leitura integral, controlar concorrência e tratar falhas dos parsers. |
+| D-03 | Falha de banco ou armazenamento impede a continuidade dos processos | AST-02, AST-03, AST-08 | Interrupção e possível perda de dados | Definir backup, restauração, monitoramento e procedimentos de recuperação; comprovar sua operação com testes. |
+
+### 8.6 Elevação de privilégio
+
+| ID | Cenário | Ativos | Impacto | Controles e tratamento |
+| --- | --- | --- | --- | --- |
+| E-01 | Perfil válido acessa TCC, documento ou ação fora de seu curso, campus ou participação | AST-01, AST-02, AST-03 | Acesso ou alteração indevidos | Verificar papel, vínculo e estado do processo em cada operação. Os controles presentes em alguns fluxos não comprovam cobertura integral da API. |
+| E-02 | Componente comprometido ou alteração inadequada chega à publicação | AST-07 | Execução de código adulterado | Manter revisão, validações de segurança, permissões mínimas e conferência de origem e integridade das imagens. |
+| E-03 | Credencial de serviço possui privilégios superiores aos necessários | AST-05, AST-08, AST-09 | Ampliação do impacto de um comprometimento | Separar credenciais por ambiente e função, limitar permissões e revisar acessos administrativos. |
+
+## 9. Priorização dos riscos
+
+A priorização considera:
+
+- Impacto sobre os ativos e processos acadêmicos.
+- Necessidade de autenticação ou privilégio para executar o cenário.
+- Facilidade de descoberta e repetição.
+- Quantidade de usuários e recursos potencialmente afetados.
+- Controles existentes e incertezas de validação.
+
+As prioridades são qualitativas e orientam a ordem de investigação e tratamento. Não representam exploração comprovada nem classificação CVSS.
+
+| Prioridade | Cenários | Justificativa |
+| --- | --- | --- |
+| Alta | Consultas cadastrais e autorização por objeto: I-01, I-02 e E-01 | Podem permitir acesso a informações ou ações fora do escopo permitido. Exigem análise dos contratos e testes com identidades distintas. |
+| Alta | Validação de assinatura e evidência do ato: S-02 e R-01 | Afetam documentos e decisões acadêmicas; dependem de requisitos de integridade e identidade claramente definidos. |
+| Alta | Sessões, recuperação e credenciais: S-03, S-04 e E-03 | Um comprometimento pode permitir apropriação de conta ou ampliação de acesso. |
+| Alta | Uploads e processamento: D-02 e T-03 | Entradas controladas pelo usuário podem afetar recursos e serviços internos. |
+| Dependente da exposição | Transporte, serviços internos e recuperação: T-02, I-03 e D-03 | A prioridade efetiva depende das configurações e da acessibilidade do ambiente implantado. |
+| Contínua | Logs, cadeia de publicação e abuso de requisições: R-02, I-05, E-02 e D-01 | Necessitam manutenção, acompanhamento e revisão recorrentes. |
+
+A prioridade deve ser reavaliada após a reprodução dos cenários, mudanças de arquitetura ou implantação de novos controles.
+
+## 10. Situação dos controles
+
+| Área | Situação observada | Limitação ou verificação necessária |
+| --- | --- | --- |
+| Autenticação JWT | Validações de token e estado da conta presentes | Manter proteção das chaves e verificar configuração por ambiente. |
+| Recuperação de acesso | Expiração, comprovante protegido e consumo único presentes | Validar cookies, concorrência e operação entre instâncias. |
+| Autorização | Verificações presentes em determinados fluxos | Completar revisão por endpoint, objeto, papel e vínculo. |
+| Uploads | Limites e validações presentes | Uniformizar proteção antes da leitura em todos os fluxos. |
+| Assinaturas | Verificação de características e presença de assinatura | Definir validação criptográfica e critérios institucionais. |
+| Conversão de PDFs | Restrição de recursos externos no conversor analisado | Manter regressões e revisar outros pontos de processamento. |
+| Navegador | Headers defensivos e CSP inicial | Avaliar política de scripts e proteção da sessão. |
+| Limitação de requisições | Limiter público por IP | Avaliar abuso distribuído, por conta e entre instâncias. |
+| Publicação | Revisão, scanners e verificações de artefatos | Manter permissões e triagem de achados. |
+| Infraestrutura | Configurações dependentes do ambiente | Validar rede, TLS, acesso administrativo e recuperação após implantação. |
+
+“Controle presente” descreve o alcance observado. Não equivale a risco eliminado ou validação completa de todos os fluxos.
+
+## 11. Verificação dos controles
+
+A validação deve combinar revisão de código, testes automatizados e verificações no ambiente autorizado.
+
+| Área | Verificações esperadas |
 | --- | --- |
-| Cliente → API | Validar entradas, autenticar e autorizar cada operação e objeto. |
-| Aplicação → Dados | Aplicar mínimo privilégio, proteger credenciais e restringir exposição dos serviços. |
-| Aplicação/cliente → Serviços externos | Minimizar dados compartilhados e validar arquivos e retornos. |
-| Aplicação → Observabilidade | Evitar credenciais e conteúdo privado nos registros; controlar acesso e retenção. |
-| Publicação → Execução | Conferir versão, origem, SHA e digest das imagens utilizadas. |
+| Autenticação | Recusar tokens inválidos, expirados, com algoritmo não permitido ou de conta sem acesso válido. |
+| Recuperação | Recusar comprovantes ausentes, códigos expirados e reutilização; verificar consumo concorrente. |
+| Autorização | Testar acesso próprio, acesso permitido e acesso negado entre usuários, cursos, campi e participantes distintos. |
+| Documentos | Recusar associação e download sem permissão; verificar substituições e vínculos. |
+| Uploads | Recusar excesso de tamanho antes da leitura integral e tratar arquivos malformados. |
+| Assinaturas | Testar integridade do documento, confiança e identidade conforme a política definida. |
+| Processamento | Impedir acesso indevido a rede e arquivos locais. |
+| Navegador | Verificar renderização segura, política de scripts e comportamento da sessão. |
+| Logs | Confirmar ausência de credenciais e conteúdo privado e verificar permissões de acesso. |
+| Infraestrutura | Inspecionar exposição, transporte e permissões; testar restauração. |
+| Publicação | Verificar origem, integridade e resultados das análises dos componentes distribuídos. |
 
-No desenvolvimento existem conexões HTTP locais. A proteção de transporte do ambiente implantado deve ser configurada e verificada separadamente.
+Testes de caminhos positivos devem ser acompanhados de casos negativos. Cobertura de código e resultados de scanners são evidências complementares, não substitutos da análise de autorização e das regras de negócio.
 
-## 5. Método STRIDE
+## 12. Plano de tratamento
 
-| Categoria | Significado |
-| --- | --- |
-| S — Spoofing | Falsificação de identidade. |
-| T — Tampering | Adulteração de dados ou componentes. |
-| R — Repudiation | Contestação de ações sem evidência suficiente. |
-| I — Information Disclosure | Divulgação indevida de informações. |
-| D — Denial of Service | Indisponibilidade ou consumo abusivo de recursos. |
-| E — Elevation of Privilege | Acesso ou ação além das permissões concedidas. |
+| Ação | Resultado esperado | Critério de conclusão |
+| --- | --- | --- |
+| Revisar consultas cadastrais | Redução de exposição e enumeração | Contratos mínimos e testes de acesso compatíveis com os fluxos legítimos. |
+| Consolidar matriz de autorização | Permissões verificadas por operação e objeto | Casos positivos e negativos documentados e automatizados quando aplicável. |
+| Definir política de assinatura | Critérios claros de aceitação de documentos assinados | Requisitos aprovados pelos responsáveis e validações correspondentes testadas. |
+| Uniformizar processamento de arquivos | Redução de abuso de recursos | Limites antecipados e tratamento de falhas em todos os fluxos relevantes. |
+| Revisar sessão e CSP | Redução do impacto de scripts indevidos | Política compatível com a aplicação e fluxos funcionais preservados. |
+| Revisar registros e retenção | Rastreabilidade com minimização de dados | Eventos, acesso e prazos definidos, sem exposição desnecessária. |
+| Validar infraestrutura | Serviços com exposição e privilégios adequados | Evidências do ambiente implantado e recuperação testada. |
+| Manter gestão de componentes | Redução de riscos da cadeia de software | Atualizações avaliadas, achados tratados e integridade dos artefatos verificada. |
 
-Os controles são apresentados com seu alcance real. Um controle implementado em determinado fluxo não comprova proteção equivalente em todos os endpoints.
+Os responsáveis, prazos e registros de execução devem ser acompanhados no planejamento do projeto. Esta página mantém a visão técnica dos riscos, sem substituir o controle operacional das atividades.
 
-## 6. Ameaças, impactos e medidas de tratamento
+## 13. Dados pessoais e responsabilidades
 
-| ID | Cenário | Impacto | Controle atual e pendência |
-| --- | --- | --- | --- |
-| S-01 | Envio de assinatura com identificador de outro usuário | Associação indevida de autoria | O controller compara o usuário informado com a identidade autenticada, e o caso de uso verifica a permissão para assinar. Manter testes negativos por documento, usuário e papel. |
-| S-02 | PDF contém assinatura sem validação suficiente de integridade e identidade | Aceitação de assinatura inadequada | A validação examina tamanho, MIME e presença de assinatura. Isso não comprova validação criptográfica completa, cadeia de confiança, revogação ou identidade do signatário. Definir política e testes especializados. |
-| S-03 | Token forjado, chave conhecida ou sessão com permissões antigas | Apropriação de conta ou privilégio | Há validação de assinatura, algoritmo, validade, issuer/audience e estado da conta. Configuração curta ou antiga é rejeitada. Manter rotação e inventário dos ambientes. |
-| S-04 | Reutilização ou falsificação de comprovante de recuperação | Troca indevida de senha | Existem comprovante protegido, expiração e consumo transacional dos códigos, com testes de repetição e concorrência. Validar cookies e proteção do keyring no ambiente implantado. |
-| T-01 | Substituição ou acesso indevido a objetos armazenados | Alteração, perda ou exposição de documentos | Uploads de TCC possuem autorização e nomes gerados no servidor. Revisar todos os fluxos, integridade, substituições e recuperação de versões. |
-| T-02 | Captura ou adulteração de tráfego interno | Exposição de dados e credenciais | O transporte S3 depende do endpoint configurado; há HTTP local. TLS e segmentação da infraestrutura produtiva ainda precisam de comprovação. |
-| T-03 | Conversão de HTML tenta acessar rede ou arquivos locais | SSRF ou leitura indevida | O conversor utiliza recurso offline e possui testes específicos. Verificar separadamente outros consumidores de URLs e arquivos. |
-| R-01 | Contestação de autoria, conteúdo ou momento da assinatura | Dificuldade de reconstruir o ato | Registros existentes não comprovam trilha imutável ou carimbo confiável. Definir evidências necessárias, integridade e retenção. |
-| R-02 | Logs insuficientes ou com dados excessivos | Investigação incompleta ou exposição por registros | Logs operacionais não equivalem a uma trilha formal de auditoria. Revisar eventos, identificadores, acesso e retenção. |
-| I-01 | Consulta pública por e-mail retorna dados cadastrais | Enumeração e exposição de dados pessoais | Na referência analisada, o método não exige autenticação e o caso de uso retorna dados pessoais. Confirmar o alcance em ambiente autorizado e reduzir/restringir o contrato sem quebrar primeiro acesso. |
-| I-02 | Consulta autenticada de cadastro de outro usuário por ID | Exposição fora do escopo permitido | A rota exige autenticação, mas o caminho examinado não recebe a identidade do solicitante para autorizar o objeto. Revisar autoacesso, exceções por papel e resposta mínima. |
-| I-03 | Serviços internos ou painéis ficam expostos | Acesso administrativo ou degradação | Há restrições locais de portas e proteção do dashboard Hangfire. Validar firewall, redes e autenticação na implantação. |
-| I-04 | Script malicioso acessa tokens ou dados no navegador | Roubo de sessão | Existem headers defensivos e CSP inicial; tokens permanecem acessíveis a JavaScript. Avaliar CSP e estratégia de sessão. Não houve demonstração de XSS nesta revisão. |
-| D-01 | Tentativas repetidas de login e envio de códigos | Força bruta e consumo de recursos | Existe limiter público por IP, em memória e por instância. Avaliar abuso por conta, envio de e-mail e coordenação entre instâncias. |
-| D-02 | Upload ou PDF malformado consome memória e CPU | Indisponibilidade | Existem limites em uploads de monografia; o fluxo de assinatura copia o arquivo antes de algumas validações. Uniformizar limites antes da leitura e testar parsers. |
-| E-01 | Perfil válido acessa objetos de outro curso, campus ou participante | Acesso ou alteração indevidos | Existem verificações em determinados fluxos, mas não há comprovação de cobertura completa dos endpoints. Revisar matriz de autorização por objeto e vínculo. |
-| E-02 | Dependência, imagem ou alteração inadequada chega à publicação | Distribuição de componente comprometido | Existem revisão obrigatória, gates, scanners e conferência de SHA/digests. Manter permissões mínimas e triagem; esses controles não eliminam todo risco da cadeia de software. |
+O tratamento de dados deve observar finalidade, necessidade de acesso, retenção e compartilhamento adequados ao processo institucional.
 
-Os cenários I-01 e I-02 possuem indícios identificados por análise estática. A reprodução dinâmica e a definição do alcance devem ocorrer em ambiente autorizado, com contas e dados fictícios.
+As medidas desta modelagem apoiam a proteção técnica das informações. Elas não constituem declaração de conformidade integral com a LGPD nem garantia de validade jurídica das assinaturas.
 
-## 7. Priorização DREAD
+Decisões sobre retenção, aceitação de assinaturas, responsabilidades e resposta a incidentes devem envolver os responsáveis institucionais.
 
-DREAD é utilizado como estimativa interna para orientar a análise. As notas não representam CVSS, exploração comprovada ou classificação oficial da OWASP.
+## 14. Manutenção
 
-As dimensões recebem valores de 1 a 10:
+A modelagem deve ser revisada quando ocorrer:
 
-- **Da:** dano potencial.
-- **Re:** reprodutibilidade.
-- **Ex:** facilidade de exploração.
-- **Af:** abrangência de usuários ou ativos afetados.
-- **De:** facilidade de descoberta.
-
-Cálculo: `(Da + Re + Ex + Af + De) / 5`.
-
-Faixas internas:
-
-- Crítica: a partir de 8,0.
-- Alta: de 6,5 a menos de 8,0.
-- Média: de 4,0 a menos de 6,5.
-- Baixa: abaixo de 4,0.
-
-| Cenário | Da | Re | Ex | Af | De | Média | Prioridade |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| I-01 — Consulta pública por e-mail | 7 | 9 | 9 | 8 | 9 | 8,4 | Crítica |
-| S-02 — Validação incompleta de assinatura | 9 | 8 | 7 | 8 | 7 | 7,8 | Alta |
-| I-02 — Autorização por objeto no cadastro | 7 | 8 | 8 | 8 | 8 | 7,8 | Alta |
-| D-02 — Recursos consumidos por uploads | 7 | 7 | 6 | 8 | 6 | 6,8 | Alta |
-| I-04 — Sessão acessível a JavaScript | 8 | 6 | 6 | 7 | 6 | 6,6 | Alta |
-| R-01 — Evidência insuficiente do ato | 7 | 6 | 5 | 7 | 6 | 6,2 | Média |
-
-As notas representam estimativas iniciais dos cenários, e não uma medição de risco residual após todos os controles. Devem ser revisadas após os testes.
-
-A prioridade de I-01 considera a possibilidade de consulta sem credencial. S-02 considera o impacto em documentos acadêmicos. I-04 depende de execução de script, que não foi demonstrada nesta análise.
-
-## 8. Controles e evidências
-
-| Controle | Evidência |
-| --- | --- |
-| Validação JWT e revogação por mudanças na conta | `AuthenticationExtension.cs` e testes de configuração, assinatura, expiração e alterações de senha, perfil e estado. |
-| Recuperação e consumo único de códigos | Testes de segurança da aplicação e de integração com PostgreSQL, incluindo repetição e concorrência. |
-| Autorização de uploads de TCC | `TccUploadAuthorization` e testes de aluno, coordenação e administração. |
-| Limites de upload | Teste `OversizedUploadIsRejectedBeforeReadingFileIntoMemory`, dentro do fluxo coberto. |
-| Limitação de requisições | `OwnPasswordRateLimitExtensions.cs` e teste `PublicAuthenticationThrottlesAndDoesNotTrustSpoofedForwardedHeaders`. |
-| Restrição de CORS | Teste `ProductionCorsAllowsOnlyConfiguredOrigin`. |
-| Conversão sem recursos externos | `OfflinePdfResourceRetriever.cs` e `PdfResourceSecurityTests.cs`. |
-| Identidade no envio de assinatura | Comparação entre a identidade autenticada e o UserId em `SignatureController.cs`. |
-| Validação da entrega | CI, publicação e release vinculados abaixo. |
-
-### 8.1 Referências da implementação
-
-- [Release 2.14.0](https://github.com/ifpebj-ti/gestao-tccs/releases/tag/2.14.0).
-- [CI da main](https://github.com/ifpebj-ti/gestao-tccs/actions/runs/43742819872).
-- [Publicação da release](https://github.com/ifpebj-ti/gestao-tccs/actions/runs/43742819831).
-- [Autenticação JWT](https://github.com/ifpebj-ti/gestao-tccs/blob/e18544f81c815925d9c42027806eed73b80cfbce/backend/gestaotcc.WebApi/Config/AuthenticationExtension.cs).
-- [Controller de usuários](https://github.com/ifpebj-ti/gestao-tccs/blob/e18544f81c815925d9c42027806eed73b80cfbce/backend/gestaotcc.WebApi/Controllers/UserController.cs).
-- [Controller de assinaturas](https://github.com/ifpebj-ti/gestao-tccs/blob/e18544f81c815925d9c42027806eed73b80cfbce/backend/gestaotcc.WebApi/Controllers/SignatureController.cs).
-- [Caso de uso de assinatura](https://github.com/ifpebj-ti/gestao-tccs/blob/e18544f81c815925d9c42027806eed73b80cfbce/backend/gestaotcc.Application/UseCases/Signature/SignSignatureUseCase.cs).
-- [Configuração do armazenamento](https://github.com/ifpebj-ti/gestao-tccs/blob/e18544f81c815925d9c42027806eed73b80cfbce/backend/gestaotcc.WebApi/Config/StorageExtension.cs).
-- [Testes de integração](https://github.com/ifpebj-ti/gestao-tccs/tree/e18544f81c815925d9c42027806eed73b80cfbce/backend/gestaotcc.Test/Integration).
-
-### 8.2 Limites das evidências
-
-Na validação da entrega foram registrados 573 testes backend, 107 testes frontend e cobertura backend de 95,96%.
-
-Esses resultados não representam cobertura integral da matriz de ameaças. O DAST temporário não configura sessão autenticada nem percorre todos os fluxos de assinatura e armazenamento. Autorização por objeto, perfis e vínculos exige testes específicos.
-
-## 9. Plano de tratamento
-
-| Prioridade | Ação | Ameaças | Critério de aceite |
-| --- | --- | --- | --- |
-| Imediata de análise | Revisar consultas de usuários e autorização por objeto | I-01, I-02, E-01 | Respostas mínimas, matriz de acesso e testes negativos entre contas de escopos diferentes, preservando login e primeiro acesso. |
-| Alta | Definir política e validação de PDFs assinados | S-02, R-01 | Critérios de integridade, confiança e identidade documentados e testados com arquivos válidos e inválidos. |
-| Alta | Uniformizar limites e processamento de arquivos | D-02, T-01 | Arquivos excessivos recusados antes da cópia integral e tratamento de documentos malformados e concorrência. |
-| Alta de projeto | Revisar sessão no navegador e CSP | I-04 | Proteção compatível com os fluxos existentes, testes de regressão e risco residual documentado. |
-| Infraestrutura | Configurar transporte, segmentação e recuperação | T-02, I-03 | Evidências do ambiente implantado, controle administrativo e restauração testada. |
-| Contínua | Revisar logs e trilha de ações | R-01, R-02 | Eventos necessários definidos, sem segredos, com acesso, integridade e retenção adequados. |
-| Contínua | Manter testes negativos, rotação, scanners e revisão | S-03, S-04, D-01, T-03, E-02 | Evidências vinculadas ao commit e ambiente, com achados triados e ações acompanhadas. |
-
-Os responsáveis e prazos de cada ação devem ser definidos no planejamento da equipe. A documentação de um controle não substitui sua implementação ou validação.
-
-### 9.1 Acompanhamento relacionado
-
-- [#794 — Verificação da rotação da chave JWT antiga](https://github.com/ifpebj-ti/gestao-tccs/issues/794).
-- [#705 — Implantação e infraestrutura](https://github.com/ifpebj-ti/gestao-tccs/issues/705).
-- [#825 — Avaliação da migração para Next.js 16](https://github.com/ifpebj-ti/gestao-tccs/issues/825).
-- [#826 — Compatibilidade para migração ao TypeScript 7](https://github.com/ifpebj-ti/gestao-tccs/issues/826).
-
-As issues de migração de ferramentas não representam, por si só, vulnerabilidades ou resolução das ameaças deste documento.
-
-## 10. Dados pessoais e responsabilidades
-
-Cadastros, documentos e registros devem possuir finalidade, acesso, retenção e compartilhamento definidos pelos responsáveis institucionais.
-
-As medidas técnicas desta modelagem apoiam a proteção dos dados, mas não constituem declaração de conformidade integral com a LGPD nem garantia de validade jurídica das assinaturas.
-
-Ocorrências reais devem seguir os canais institucionais e a [Política de Segurança do projeto](https://github.com/ifpebj-ti/gestao-tccs/blob/e18544f81c815925d9c42027806eed73b80cfbce/SECURITY.md).
-
-## 11. Manutenção e histórico
-
-Esta página é a referência única da modelagem de ameaças.
-
-O modelo deve ser revisado quando houver:
-
-- Novos perfis, endpoints ou integrações.
-- Mudanças em autenticação, autorização, assinatura ou armazenamento.
+- Inclusão de perfil, endpoint ou integração.
+- Alteração de autenticação, autorização ou sessão.
+- Mudança no armazenamento ou processamento de documentos.
 - Implantação ou alteração da infraestrutura.
-- Incidente ou achado relevante de segurança.
-- Migração de componentes que altere fluxos ou controles.
+- Incidente ou achado relevante.
+- Migração de componente que modifique fluxos ou controles.
 
-Cada revisão deve atualizar a referência de código, os controles, as evidências e as pendências. O estado de uma ameaça não deve ser transportado automaticamente entre versões sem nova verificação.
+Cada revisão deve atualizar a arquitetura, os cenários, as prioridades e a situação dos controles. Uma mitigação não deve ser considerada válida para versões posteriores sem verificar se suas premissas continuam aplicáveis.
 
-Os artefatos originais do Threat Dragon são mantidos como histórico:
-
-- [PDF original](https://github.com/user-attachments/files/19758696/modelo_ameacas_gestao_tccs.pdf).
-- [JSON original](https://github.com/user-attachments/files/19758700/modelo_ameacas_gestao_tccs.json).
-
-Esses arquivos não foram regenerados para esta revisão. O diagrama apresentado nesta página representa a arquitetura considerada na análise atual.
-
-## 12. Referências metodológicas
+## 15. Referências
 
 - [OWASP — Threat Modeling](https://owasp.org/www-community/Threat_Modeling).
 - [Microsoft — Categorias STRIDE](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats).
-- [OWASP API1:2023 — Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/).
+- [OWASP API Security — Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/).
+- [Política de Segurança do GradusFlow](https://github.com/ifpebj-ti/gestao-tccs/security/policy).
