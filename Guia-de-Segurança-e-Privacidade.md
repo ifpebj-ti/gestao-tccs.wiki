@@ -1,140 +1,263 @@
 # Guia de Segurança e Privacidade
 
-## 1. Objetivo
+## 1. Objetivo e abrangência
 
-Este guia apresenta as orientações de segurança e privacidade do Gradusflow — Sistema de Gestão de TCCs.
+Este guia apresenta os cuidados de segurança e privacidade do Gradusflow — Sistema de Gestão de TCCs. Orienta o desenvolvimento, a revisão, a utilização e a operação da aplicação, com atenção à proteção dos dados pessoais e dos documentos acadêmicos.
 
-Seu objetivo é apoiar o desenvolvimento, a manutenção e a operação do sistema, descrevendo:
+O escopo compreende a interface web, a API, o banco PostgreSQL, o armazenamento de arquivos no Garage, as integrações de e-mail e os serviços de automação e observabilidade.
 
-- Os dados pessoais tratados pela aplicação.
-- As regras de acesso às informações.
-- As principais ameaças e medidas de proteção.
-- As práticas de desenvolvimento seguro.
-- Os cuidados com testes, documentos, credenciais e registros técnicos.
-- As limitações e definições ainda pendentes.
+O documento diferencia os controles presentes no projeto das orientações e medidas que ainda precisam de configuração, validação ou definição institucional. Sua existência não comprova, isoladamente, conformidade integral com a LGPD ou segurança do ambiente implantado.
 
-O documento se aplica à equipe de desenvolvimento, aos responsáveis pelos ambientes e aos usuários que tratam informações por meio do sistema.
+## 2. Dados tratados pelo sistema
 
-As orientações devem ser revisadas quando houver mudanças nos dados coletados, nas permissões, nas integrações ou na infraestrutura.
+O sistema utiliza informações necessárias ao acompanhamento dos trabalhos de conclusão de curso e à identificação dos participantes.
 
-## 2. Escopo e organização do sistema
+A presença de um campo no modelo de dados não significa que seu preenchimento seja necessário para todos os perfis.
 
-O Gradusflow apoia o acompanhamento dos Trabalhos de Conclusão de Curso, incluindo propostas, orientação, documentos, assinaturas, agendamento de defesas e avaliações.
-
-A aplicação possui:
-
-- Interface web desenvolvida com React e Next.js.
-- API desenvolvida com C# e ASP.NET Core.
-- Banco de dados PostgreSQL.
-- Armazenamento de arquivos no Garage, por meio de API compatível com S3.
-- Integração de e-mail para comunicações e fluxos de acesso.
-- Serviços de observabilidade para métricas, logs e traces.
-- Esteira de CI/CD para testes, verificações de segurança e publicação de imagens.
-
-A interface comunica-se com a API, que aplica as regras dos casos de uso e acessa o banco, o armazenamento e os serviços auxiliares.
-
-As principais fronteiras de confiança estão entre o navegador e a API, entre a API e os serviços internos e entre a equipe e os ambientes de execução. Dados recebidos do navegador devem ser validados, mesmo quando a interface já realiza verificações.
-
-## 3. Dados pessoais tratados
-
-O inventário abaixo considera os campos presentes no modelo da aplicação. A existência de um campo não significa que seu preenchimento seja obrigatório em todos os perfis.
-
-| Categoria | Dados previstos | Finalidade |
+| Categoria | Exemplos presentes no sistema | Finalidade |
 | --- | --- | --- |
-| Identificação e contato | Nome, e-mail, CPF e telefone | Identificar usuários, manter cadastros e permitir comunicações relacionadas ao processo acadêmico. |
-| Vínculo institucional | Matrícula, SIAPE, campus, curso, turma, turno, titulação, perfil e situação da conta | Identificar o vínculo institucional e apoiar a organização dos fluxos e das permissões. |
-| Informações do TCC | Proposta, título, participantes, orientação, etapas, situação e agendamento de defesa | Acompanhar o desenvolvimento e a conclusão do trabalho. |
-| Banca e avaliação | Nome e e-mail dos integrantes, vínculo com a banca, notas, comentários e detalhes da avaliação | Organizar a defesa e registrar sua avaliação. |
-| Documentos | Arquivos acadêmicos, documentos gerados e respectivas associações com usuários e TCCs | Formalizar e acompanhar os procedimentos acadêmicos. |
-| Assinaturas | Identificação do signatário, documento associado e data da assinatura | Registrar a participação no fluxo de assinatura dos documentos. |
-| Autenticação | Hash de senha, códigos de acesso, tokens e informações de validade | Autenticar usuários e permitir recuperação de senha, convites e acesso aos fluxos autorizados. |
-| Registros técnicos | Identificadores de requisição, eventos, erros e informações eventualmente capturadas pela infraestrutura | Diagnosticar falhas, acompanhar a operação e investigar incidentes. |
+| Identificação e contato | Nome, e-mail, CPF e telefone | Identificar participantes, manter cadastros e permitir comunicações relacionadas aos fluxos acadêmicos |
+| Vínculo institucional | Matrícula, SIAPE, campus, curso, turma, turno, titulação e perfil | Associar usuários às atividades e ao contexto institucional |
+| Informações acadêmicas | Propostas, título do TCC, participantes, orientação, etapas, solicitações e agendamentos | Acompanhar o desenvolvimento e a tramitação do TCC |
+| Documentos | Monografias, versões finais, formulários e documentos vinculados ao TCC | Permitir submissão, análise, assinatura e acompanhamento documental |
+| Banca e avaliação | Nome e e-mail dos avaliadores, notas, comentários e detalhes de avaliação | Organizar a defesa e registrar seus resultados |
+| Assinaturas | Identificação do signatário, documento e data da assinatura | Registrar a participação do usuário no fluxo de assinatura |
+| Autenticação | Hash de senha, códigos de acesso, convites e tokens | Autenticar usuários e controlar sessões e operações específicas |
+| Registros técnicos | Identificadores, eventos, erros, métricas e traces; metadados de acesso conforme a configuração | Diagnosticar falhas e acompanhar o funcionamento dos serviços |
 
-O conteúdo dos documentos e dos campos livres pode conter informações adicionais. Por isso, sua classificação deve considerar também o conteúdo inserido, e não apenas o nome do campo.
+### 2.1 Dados pessoais e conteúdo sensível
 
-### 3.1 Dados pessoais e dados pessoais sensíveis
+Nome, CPF, e-mail, telefone e identificadores institucionais são dados pessoais. Dados pessoais sensíveis possuem classificação específica na LGPD; um dado não se torna sensível apenas por ser confidencial.
 
-CPF, matrícula, e-mail e telefone são dados pessoais e exigem proteção. Não são automaticamente dados pessoais sensíveis na definição da LGPD.
+Documentos e campos de texto livre podem conter informações sensíveis ou dados de terceiros. Por isso:
 
-Documentos ou textos inseridos pelos usuários podem, entretanto, revelar informações sensíveis, como dados de saúde. Esse conteúdo exige avaliação específica de necessidade, acesso e proteção.
+- Não inserir dados de saúde, biometria ou outras informações sensíveis sem necessidade institucional definida.
+- Não anexar documentos pessoais que não sejam exigidos pelo processo acadêmico.
+- Revisar arquivos e comentários antes do envio.
+- Tratar documentos acadêmicos como conteúdo de acesso restrito enquanto não houver autorização específica para divulgação.
+- Não presumir que o envio de uma versão final autoriza sua publicação pública.
 
-O fluxo acadêmico não deve ser utilizado para coletar informações sensíveis sem necessidade identificada e orientação institucional.
+## 3. Perfis e acesso às informações
 
-Referência: [LGPD — definição de dados pessoais e sensíveis, art. 5º](https://normas.leg.br/?urn=urn%3Alex%3Abr%3Afederal%3Alei%3A2018-08-14%3B13709%21art5).
+A autorização deve combinar o perfil do usuário com o vínculo ao recurso e o escopo institucional. Estar autenticado não deve ser suficiente para consultar qualquer cadastro ou documento.
 
-## 4. Acesso às informações
+### 3.1 Matriz de acesso de referência
 
-O sistema possui os perfis ADMIN, COORDINATOR, SUPERVISOR, ADVISOR, STUDENT, BANKING e LIBRARY.
+A tabela apresenta a política de acesso esperada. Sua aplicação deve ser conferida em cada endpoint e caso de uso; não representa uma auditoria concluída de todas as permissões.
 
-A autorização deve considerar o perfil, a situação da conta, a operação solicitada e o vínculo com o recurso. Ter uma conta autenticada não deve permitir acesso indiscriminado a cadastros, avaliações ou documentos.
-
-### 4.1 Matriz de acesso de referência
-
-A matriz apresenta o escopo que deve orientar a revisão das permissões. As regras precisam ser verificadas em cada endpoint e caso de uso; esta tabela não constitui comprovação de que todos os fluxos já foram auditados.
-
-| Informação | Acesso previsto |
+| Informação ou recurso | Acesso previsto |
 | --- | --- |
-| Dados do próprio cadastro | O próprio usuário, pelos fluxos de perfil; gestão autorizada, conforme a necessidade administrativa e o escopo institucional. |
-| Cadastros de outros usuários | Administração e gestão autorizada. Buscas necessárias à formação de equipes ou à orientação devem retornar somente os campos necessários. |
-| Informações do TCC | Participantes vinculados e perfis de gestão com atribuição sobre o trabalho, conforme a operação. |
-| Documentos acadêmicos | Usuários vinculados ao TCC e perfis autorizados para o procedimento. Não devem ficar disponíveis por acesso anônimo ao armazenamento. |
-| Notas e comentários de avaliação | Avaliadores responsáveis pelo registro e demais participantes ou gestores quando o fluxo acadêmico autorizar sua consulta. |
-| Registros de assinatura | Signatários e participantes autorizados a consultar o documento associado. |
-| Hashes de senha, códigos e tokens | Processamento interno dos serviços que necessitam desses valores. Não devem ser disponibilizados em listagens, relatórios ou logs. |
-| Logs e ferramentas administrativas | Responsáveis autorizados pela operação e investigação de falhas, com acesso restrito. |
-| Informações institucionais públicas | Apenas os dados expressamente disponibilizados pelos endpoints públicos, como opções de campus e curso. |
+| Dados do próprio perfil | Titular autenticado, nos campos permitidos para consulta ou edição |
+| Cadastros de usuários | Administração e gestão autorizada, conforme a necessidade e o escopo institucional |
+| Dados de participantes de um TCC | Participantes vinculados e gestão autorizada, limitados às informações necessárias ao fluxo |
+| Propostas e acompanhamento do TCC | Estudantes e orientadores envolvidos, além da gestão responsável pelas etapas correspondentes |
+| Documentos acadêmicos e versão final | Usuários vinculados ao TCC e perfis de gestão ou biblioteca autorizados pelo fluxo |
+| Avaliações e informações da banca | Avaliadores vinculados e participantes autorizados conforme a etapa e a regra acadêmica |
+| Assinaturas | Signatários e usuários autorizados a acompanhar o documento |
+| Senhas, códigos e tokens | Serviços responsáveis pela autenticação; não devem ser disponibilizados em consultas comuns |
+| Logs e ferramentas administrativas | Equipe técnica autorizada, com acesso restrito ao ambiente |
+| Informações institucionais públicas | Somente os dados disponibilizados explicitamente pelos endpoints públicos |
 
-### 4.2 Controles observados no código
+Os perfis existentes incluem administração, coordenação, supervisão, orientação, estudante, banca e biblioteca. Cada perfil deve receber apenas as permissões necessárias às suas atribuições.
 
-- Os fluxos de perfil utilizam a identidade da sessão para consultar e alterar os dados próprios.
-- As rotas administrativas possuem restrições por perfil.
-- A consulta e o download de arquivos pelo fluxo `TccFilesUseCase` verificam conta ativa e vínculo com o TCC, acesso administrativo ou escopo de gestão.
-- Nesse fluxo, coordenação, supervisão e biblioteca dependem da correspondência de `CampiCourseId`.
-- O download da versão final reutiliza essa verificação de acesso.
-- Os uploads de monografia e versão final verificam os vínculos e as permissões correspondentes.
+### 3.2 Controles verificados e limites da análise
 
-### 4.3 Pontos que exigem revisão contínua
+No fluxo de arquivos assinados e no download da versão final, o código verifica conta ativa e permite acesso por vínculo ao TCC, administração ou gestão/biblioteca no mesmo vínculo de campus e curso.
 
-A proteção dos arquivos não comprova a autorização de todos os demais endpoints.
+Os uploads de monografia e versão final possuem verificações de perfil e vínculo institucional.
 
-As consultas de usuários, as respostas por e-mail e as listagens devem ser revisadas quanto à necessidade dos campos retornados, ao escopo do solicitante e à possibilidade de enumeração de contas.
+Esses controles não demonstram que todos os endpoints têm a mesma proteção. A revisão deve abranger também consultas de usuários, filtros, avaliações, assinaturas e demais operações.
 
-Também devem ser revisadas as permissões de consulta de notas e comentários, considerando o momento do processo acadêmico em que essas informações podem ser exibidas.
+Existem consultas de usuários com autorização ampla e uma consulta por e-mail sem exigência de autenticação no controller. Os campos retornados, a necessidade dessas consultas e os controles contra enumeração devem ser revisados antes de afirmar que toda a matriz está implementada.
 
-## 5. Modelagem resumida de ameaças
+## 4. Modelagem resumida de ameaças
 
-Os ativos principais são as contas, os dados pessoais, os documentos, as avaliações, os registros de assinatura, as credenciais e a disponibilidade do serviço.
+### 4.1 Ativos e fronteiras de confiança
 
-| Categoria | Ameaça | Possível impacto | Controles e tratamento |
+Os principais ativos são contas, credenciais, dados pessoais, documentos, avaliações, assinaturas, banco de dados, armazenamento e artefatos de publicação.
+
+O fluxo básico envolve:
+
+**Navegador → interface/API → PostgreSQL, Garage e serviço de e-mail.**
+
+A aplicação também envia registros técnicos à observabilidade. A esteira de CI/CD processa o código e publica artefatos.
+
+Cada passagem entre esses componentes representa uma fronteira de confiança: informações recebidas precisam ser validadas, e o acesso deve ser autenticado e autorizado quando necessário.
+
+### 4.2 Ameaças, impactos e tratamento
+
+| Categoria STRIDE | Ameaça | Impacto | Controles e medidas de tratamento |
 | --- | --- | --- | --- |
-| Falsificação de identidade | Uso indevido de senha, token, convite ou código de recuperação | Acesso à conta de outra pessoa e realização de ações indevidas | Validação de JWT, proteção da recuperação, códigos de uso único, limitação de tentativas e rotação de credenciais. |
-| Adulteração | Alteração de arquivos, avaliações ou registros sem autorização | Perda de integridade do processo acadêmico | Autorização no servidor, validação de entradas e de vínculo, operações atômicas e testes de regressão. |
-| Repúdio | Contestação de uma ação ou assinatura | Dificuldade de apuração e rastreabilidade | Registro de usuário e data nos fluxos de assinatura e preservação controlada das evidências necessárias. A abrangência da auditoria deve ser avaliada por fluxo. |
-| Divulgação de informações | Exposição de documentos, dados pessoais, tokens ou detalhes internos | Violação de privacidade e comprometimento de contas | Restrição de acesso, respostas de erro genéricas, minimização de dados e revisão dos logs e do armazenamento. |
-| Negação de serviço | Excesso de requisições, uploads grandes ou conversões abusivas | Indisponibilidade e consumo excessivo de recursos | Limitação de frequência, limites de requisição e arquivo e restrições na conversão de documentos. |
-| Elevação de privilégio | Uso de identificadores ou perfis para agir fora do próprio escopo | Acesso a dados de outro usuário, curso ou TCC | Verificação de perfil, conta ativa, vínculo e escopo institucional no back-end. |
+| Falsificação de identidade | Uso indevido de credenciais, tokens ou códigos de recuperação | Acesso à conta de outra pessoa | Validação de JWT, proteção da recuperação, códigos de uso único e rotação de credenciais |
+| Adulteração | Alteração de documentos, avaliações ou recursos de outro usuário | Perda de integridade do processo acadêmico | Autorização na API, validação de entradas, verificações de vínculo e testes negativos |
+| Repúdio | Dificuldade de identificar a origem de uma operação | Prejuízo à investigação de alterações | Registros de assinatura e eventos técnicos; avaliar cobertura e integridade da auditoria |
+| Divulgação de informações | Exposição de dados em respostas, arquivos, logs ou erros | Violação de privacidade e acesso indevido | Minimização das respostas, autorização de arquivos, erros genéricos e revisão dos logs |
+| Negação de serviço | Tentativas excessivas, arquivos grandes ou operações custosas | Indisponibilidade ou degradação | Limitação de requisições, limites de upload e conversão; complementar com controles de infraestrutura |
+| Elevação de privilégio | Acesso com perfil ou escopo institucional inadequado | Execução de operações não autorizadas | Validação de perfis e escopo, revogação de sessões e revisão dos endpoints |
 
-Essa análise é um resumo. A modelagem detalhada deve acompanhar a evolução da arquitetura, das integrações e das funcionalidades.
+A modelagem deve ser revisada quando houver alterações de arquitetura, integrações, permissões, categorias de dados ou exposição dos serviços.
 
-## 6. Controles mínimos adotados
+## 5. Controles mínimos adotados
 
-### 6.1 Autenticação e sessões
+| Área | Controles presentes no projeto |
+| --- | --- |
+| Autenticação | Hash de senhas com BCrypt e validação de assinatura, validade, emissor, destinatário e algoritmo dos JWTs |
+| Sessões | Verificação da situação da conta e mecanismos de invalidação após alterações relevantes |
+| Recuperação de senha | Comprovante protegido em cookie HttpOnly e consumo atômico dos códigos |
+| Autorização | Restrições por perfil e verificações de vínculo nos fluxos documentados |
+| Entradas | Validações de formato, conteúdo e regras de negócio no servidor |
+| Uploads | Limite de 20 MiB nos fluxos de monografia e versão final, verificação preliminar de PDF e nomes definidos no servidor |
+| Documentos HTML/PDF | Restrição de scripts no visualizador e bloqueio de recursos externos na conversão de PDF |
+| Requisições públicas | Limitação de frequência nos endpoints sensíveis abrangidos pela política |
+| Respostas da aplicação | Cabeçalhos defensivos, CORS configurado e tratamento de erros internos com mensagens públicas genéricas |
+| Qualidade e segurança | Testes, cobertura, análise estática, verificação de dependências, busca de segredos e análise dinâmica na esteira |
 
-- Senhas são tratadas com BCrypt.
-- A autenticação utiliza JWT com validação de assinatura, validade, emissor, destinatário e algoritmo.
-- A configuração exige chave com tamanho mínimo e rejeita a chave antiga conhecida pelo projeto.
-- A validação da sessão consulta informações atuais da conta.
-- Alterações de senha, situação, perfis ou escopo institucional podem invalidar sessões anteriores.
-- O usuário deve realizar novo login quando sua sessão deixar de ser válida.
+Os detalhes técnicos e os testes relacionados estão no [catálogo de controles de segurança da aplicação](https://github.com/ifpebj-ti/gestao-tccs/blob/main/docs/security/tasks-seguranca-2026-11-11.md).
 
-Os tokens utilizados pela interface ainda são acessíveis a JavaScript. A adoção de sessão HttpOnly para toda a autenticação permanece como medida a avaliar.
+A proteção do ambiente depende também de HTTPS, redes, permissões, credenciais e configuração dos serviços. Aprovação no CI não comprova a ativação desses controles em produção.
 
-### 6.2 Recuperação e primeiro acesso
+## 6. Boas práticas de desenvolvimento seguro
 
-- A redefinição exige comprovação protegida após a validação do código.
-- O comprovante utiliza cookie HttpOnly, com atributos de segurança definidos para o ambiente.
-- Os códigos de recuperação e convite são consumidos de forma atômica para impedir reutilização concorrente.
-- A geração dos códigos utiliza fonte criptograficamente segura.
-- Os endpoints públicos sensíveis possuem limitação de tentativas.
+### Autenticação e sessões
 
-A lim
+- Utilizar os mecanismos de autenticação existentes.
+- Não armazenar senhas em texto puro.
+- Não registrar senhas, códigos ou tokens em logs.
+- Testar sessões expiradas, inválidas e revogadas.
+- Não considerar cookies ou marcadores da interface como prova suficiente de autorização.
+
+### Autorização
+
+- Verificar permissões na API, mesmo quando a interface oculta uma ação.
+- Validar o acesso ao recurso solicitado, além do perfil.
+- Considerar curso, campus, vínculo e situação da conta.
+- Testar tentativas de acesso a recursos de outros usuários.
+- Evitar retornar entidades completas quando um DTO com menos campos for suficiente.
+
+### Entradas e arquivos
+
+- Validar dados no servidor.
+- Utilizar consultas parametrizadas e os mecanismos seguros de persistência.
+- Tratar conteúdo fornecido por usuários como não confiável.
+- Aplicar limites antes de carregar arquivos integralmente em memória.
+- Não confiar apenas na extensão ou no MIME.
+- Não permitir que nomes enviados pelo usuário determinem caminhos de armazenamento.
+
+### Dependências e esteira
+
+- Revisar atualizações e compatibilidade entre bibliotecas.
+- Analisar os resultados dos scanners.
+- Documentar falsos positivos com exceções específicas.
+- Não desativar verificações amplas para aprovar uma alteração.
+- Vincular evidências ao commit efetivamente testado.
+
+### Segredos, logs e erros
+
+- Fornecer credenciais pela configuração do ambiente.
+- Manter `.env` e arquivos privados fora do Git.
+- Utilizar segredos exclusivos por ambiente.
+- Substituir ou revogar credenciais expostas.
+- Preferir identificadores técnicos nos logs.
+- Não serializar documentos, corpos completos de requisição ou objetos com credenciais.
+- Retornar mensagens públicas sem detalhes de infraestrutura.
+
+Há registros de e-mail e de filtros de consulta em partes do código. A minimização dos logs ainda deve ser revisada; não se deve afirmar que todos os registros estão livres de dados pessoais.
+
+## 7. Cuidados de privacidade
+
+### 7.1 Coleta e utilização
+
+A equipe deve justificar a necessidade de cada campo e limitar seu uso às finalidades acadêmicas e operacionais correspondentes.
+
+Novos campos, relatórios e integrações precisam de revisão de privacidade antes da implementação. Dados coletados para gestão acadêmica não devem ser reutilizados automaticamente para divulgação, pesquisa ou outras finalidades.
+
+A instituição responsável deve definir e registrar as bases legais aplicáveis. Este guia não presume que todo tratamento depende de consentimento.
+
+### 7.2 Desenvolvimento, testes e apresentações
+
+- Preferir dados sintéticos.
+- Não copiar bancos ou documentos reais para máquinas pessoais e ambientes de CI.
+- Não publicar dados reais em issues, PRs, screenshots ou vídeos.
+- Revisar evidências antes de compartilhá-las.
+- Quando houver necessidade de dados reais, exigir autorização e controles específicos.
+- Não considerar a simples substituição do nome como anonimização suficiente.
+
+### 7.3 Armazenamento e compartilhamento
+
+O PostgreSQL mantém registros estruturados; o Garage armazena arquivos por API compatível com S3. O serviço de e-mail processa as informações necessárias aos envios, e a observabilidade recebe registros conforme a instrumentação.
+
+Antes do uso com dados reais, devem ser verificadas as permissões dos buckets, a exposição das portas, as contas técnicas, as conexões protegidas e o acesso aos painéis.
+
+Não há comprovação neste guia de criptografia em repouso ou de uma política de backups implantada.
+
+### 7.4 Retenção, descarte e solicitações dos titulares
+
+Prazos de retenção, descarte de documentos e tratamento de cópias de segurança precisam ser definidos pela instituição responsável, considerando as obrigações de guarda acadêmica.
+
+O procedimento deve identificar as categorias de dados, a finalidade da conservação, os responsáveis e a forma de eliminação ou anonimização.
+
+Também devem ser definidos o canal institucional de privacidade e o procedimento para receber e avaliar solicitações dos titulares. Este documento não afirma que existem funcionalidades automáticas para todas essas solicitações.
+
+## 8. Responsabilidades
+
+| Participante | Responsabilidade |
+| --- | --- |
+| Equipe de desenvolvimento | Implementar controles, testar permissões, corrigir falhas e manter a documentação |
+| Revisores | Avaliar impactos de segurança e privacidade nas alterações |
+| Responsáveis pelos ambientes | Configurar acessos, aplicar versões, gerenciar segredos, backups e serviços |
+| Gestão institucional | Definir regras de acesso, finalidades, retenção e atendimento de privacidade |
+| Usuários | Proteger credenciais, utilizar os acessos adequadamente e evitar envio desnecessário de dados |
+| Responsáveis pela segurança | Acompanhar relatos, coordenar a triagem e registrar o tratamento dos incidentes |
+
+Os responsáveis nominais e os canais institucionais precisam ser formalizados pela equipe e pela instituição antes da operação com dados reais.
+
+## 9. Vulnerabilidades e incidentes
+
+Possíveis vulnerabilidades devem ser comunicadas pelo [reporte privado do GitHub](https://github.com/ifpebj-ti/gestao-tccs/security/advisories/new), conforme a [Política de Segurança](https://github.com/ifpebj-ti/gestao-tccs/blob/main/SECURITY.md).
+
+Não incluir credenciais ou dados reais no relato.
+
+O tratamento deve contemplar:
+
+1. Registrar a ocorrência e preservar evidências com acesso restrito.
+2. Avaliar os componentes, ambientes e dados envolvidos.
+3. Conter o problema, restringindo acessos ou revogando credenciais quando necessário.
+4. Corrigir a causa e validar a solução.
+5. Confirmar a aplicação da correção nos ambientes afetados.
+6. Registrar o resultado e revisar os controles.
+
+Incidentes com dados pessoais devem ser encaminhados aos responsáveis institucionais para avaliação das providências e comunicações cabíveis. O canal de vulnerabilidades não substitui o atendimento institucional de privacidade.
+
+## 10. Limitações e prioridades
+
+| Tema | Situação ou necessidade de verificação |
+| --- | --- |
+| Autorização | Expandir a revisão de escopo e minimização a todos os endpoints |
+| Sessões no navegador | Há tokens acessíveis a JavaScript; avaliar evolução para sessão HttpOnly/BFF |
+| XSS e CSP | A política inicial não equivale a uma CSP completa com nonce |
+| Arquivos PDF | Verificações preliminares não substituem parser, antivírus ou CDR |
+| Enumeração de contas | Revisar diferenças de resposta e consultas públicas |
+| Limitação de requisições | O controle por IP e instância precisa de avaliação para proxy e múltiplas réplicas |
+| Logs | Revisar dados pessoais, retenção, permissões e redação de informações |
+| Infraestrutura | Comprovar HTTPS, proxy, isolamento de serviços e proteção dos painéis no ambiente implantado |
+| Credenciais | Confirmar a rotação nos ambientes que utilizaram valores antigos |
+| Privacidade institucional | Formalizar responsáveis, bases legais, canal de atendimento, retenção e descarte |
+| Backups e recuperação | Definir a política e comprovar restauração e proteção das cópias |
+
+A conclusão de uma tarefa documental não encerra essas medidas técnicas ou institucionais.
+
+## 11. Revisão e evidências
+
+O guia deve ser revisado quando houver alteração relevante de dados, permissões, integrações, infraestrutura ou controles.
+
+Cada revisão deve registrar data, commit ou versão analisada, responsável pela revisão e pendências identificadas.
+
+Resultados de testes e scanners devem ser consultados na execução correspondente. A cobertura e as quantidades de testes de uma execução histórica não devem ser apresentadas como resultados permanentes.
+
+## 12. Referências
+
+- [Política de Segurança](https://github.com/ifpebj-ti/gestao-tccs/blob/main/SECURITY.md)
+- [Guia de Contribuição](https://github.com/ifpebj-ti/gestao-tccs/blob/main/CONTRIBUTING.md)
+- [Controles de segurança da aplicação](https://github.com/ifpebj-ti/gestao-tccs/blob/main/docs/security/tasks-seguranca-2026-11-11.md)
+- [Segurança da esteira e infraestrutura](https://github.com/ifpebj-ti/gestao-tccs/blob/main/docs/security/ci-cd-auditoria.md)
+- [Lei Geral de Proteção de Dados Pessoais — texto atualizado](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html)
