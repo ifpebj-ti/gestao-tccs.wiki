@@ -57,7 +57,7 @@ Aqui você encontrará informações detalhadas sobre a estrutura do projeto, gu
 - [Guia de Execução, Configuração Deploy e Operação](https://github.com/ifpebj-ti/gestao-tccs/wiki/Guia-de-Execu%C3%A7%C3%A3o,-Configura%C3%A7%C3%A3o,-Deploy-e-Opera%C3%A7%C3%A3o)
 - [Guia de Segurança e Privacidade](https://github.com/ifpebj-ti/gestao-tccs/wiki/Guia-de-Seguran%C3%A7a-e-Privacidade)
 - [Documento de Modelagem de Dados](https://github.com/ifpebj-ti/gestao-tccs/wiki/Documento-de-Modelagem-de-Dados)
-- [Plano de Testes](https://github.com/ifpebj-ti/gestao-tccs/wiki/Plano-de-testes)
+- [Estratéria e Plano de Testes](https://github.com/ifpebj-ti/gestao-tccs/wiki/Plano-de-testes)
 - [Guia DevSecOps](https://github.com/ifpebj-ti/gestao-tccs/wiki/Guia-DevSecOps)
 - [Manual do Usuário](https://github.com/ifpebj-ti/gestao-tccs/wiki/Manual-do-Usu%C3%A1rio)
 - [Guia de Testes do Usuário](https://github.com/ifpebj-ti/gestao-tccs/wiki/Guia-de-Testes-de-Usu%C3%A1rio)
